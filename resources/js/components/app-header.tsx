@@ -1,8 +1,9 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { LayoutGrid, Menu, Search } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import {
     NavigationMenu,
@@ -83,9 +84,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             ))}
                                         </div>
 
-                                        <div className="flex flex-col space-y-4">
-
-                                        </div>
+                                        <div className="flex flex-col space-y-4"></div>
                                     </div>
                                 </div>
                             </SheetContent>
@@ -143,10 +142,9 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                             >
                                 <Search className="!size-5 opacity-80 group-hover:opacity-100" />
                             </Button>
-                            <div className="ml-1 hidden gap-1 lg:flex">
-
-                            </div>
+                            <div className="ml-1 hidden gap-1 lg:flex"></div>
                         </div>
+                        <ThemeToggle />
                     </div>
                 </div>
             </div>
