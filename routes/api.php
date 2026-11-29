@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\LocationSearchController;
+use App\Http\Controllers\Api\WeatherController;
 use App\Services\HealthCheckService;
 use Illuminate\Support\Facades\Route;
 
@@ -14,3 +15,5 @@ Route::get('/health', function (HealthCheckService $healthCheck) {
 });
 
 Route::get('/weather/search', [LocationSearchController::class, 'search']);
+
+Route::get('/weather/current', [WeatherController::class, 'current']);

@@ -3,22 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LocationSearchRequest;
 use App\Services\LocationSearchService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class LocationSearchController extends Controller
 {
-    public function search(Request $request, LocationSearchService $locationSearch)
+    public function search(LocationSearchRequest $request, LocationSearchService $locationSearch): JsonResponse
     {
-        $validated = $request->validate([
-            'query' => ['required', 'string', 'min:2', 'max:100'],
-        ]);
-
         try {
             $locations = $locationSearch->search(
-                $validated['query']
+                $request->string('query')->toString()
             );
 
             return response()->json([
