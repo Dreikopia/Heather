@@ -22,6 +22,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem, NavItem } from '@/types';
+import { LocationSearch } from './location-search';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -135,13 +136,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
 
                     <div className="ml-auto flex items-center space-x-2">
                         <div className="relative flex items-center space-x-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="group h-9 w-9 cursor-pointer"
-                            >
-                                <Search className="!size-5 opacity-80 group-hover:opacity-100" />
-                            </Button>
+                            <LocationSearch />
                             <div className="ml-1 hidden gap-1 lg:flex"></div>
                         </div>
                         <ThemeToggle />

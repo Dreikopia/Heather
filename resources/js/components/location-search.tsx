@@ -1,0 +1,300 @@
+import { useEffect, useState } from 'react';
+
+import { Clock, LoaderCircle, MapPin, Search } from 'lucide-react';
+
+import { searchLocations } from '@/services/weather.service';
+
+import type { Location } from '@/types/location';
+
+import { Button } from '@/components/ui/button';
+
+import { Input } from '@/components/ui/input';
+
+import {
+    Dialog,
+    DialogContent,
+    DialogTitle,
+} from '@/components/ui/dialog';
+
+const RECENT_SEARCHES_KEY = 'heather:recent-searches';
+const SELECTED_LOCATION_KEY = 'heather:selected-location';
+
+export function LocationSearch() {
+    const [open, setOpen] = useState(false);
+
+    const [query, setQuery] = useState('');
+
+    const [locations, setLocations] = useState<Location[]>([]);
+
+    const [recentSearches, setRecentSearches] = useState<Location[]>([]);
+
+    const [loading, setLoading] = useState(false);
+
+    const [error, setError] = useState<string | null>(null);
+
+    const [activeIndex, setActiveIndex] = useState(0);
+
+    // Load recent searches
+    useEffect(() => {
+        const saved = localStorage.getItem(RECENT_SEARCHES_KEY);
+
+        if (saved) {
+            try {
+                setRecentSearches(JSON.parse(saved));
+            } catch {
+                localStorage.removeItem(RECENT_SEARCHES_KEY);
+            }
+        }
+    }, []);
+
+    // Keyboard shortcut
+    useEffect(() => {
+        function handleShortcut(event: KeyboardEvent) {
+            if (
+                (event.ctrlKey || event.metaKey) &&
+                event.key.toLowerCase() === 'k'
+            ) {
+                event.preventDefault();
+                setOpen(true);
+            }
+        }
+
+        window.addEventListener('keydown', handleShortcut);
+
+        return () => {
+            window.removeEventListener('keydown', handleShortcut);
+        };
+    }, []);
+
+    // Search locations
+    useEffect(() => {
+        const trimmedQuery = query.trim();
+
+        if (trimmedQuery.length < 2) {
+            setLocations([]);
+            setLoading(false);
+            setError(null);
+            return;
+        }
+
+        let cancelled = false;
+
+        const timer = setTimeout(async () => {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const results = await searchLocations(trimmedQuery);
+
+                if (!cancelled) {
+                    setLocations(results);
+                    setActiveIndex(0);
+                }
+            } catch {
+                if (!cancelled) {
+                    setError('Unable to search locations. Please try again.');
+                    setLocations([]);
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        }, 350);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [query]);
+
+    // Select a location
+    function selectLocation(location: Location) {
+        const updatedRecent = [
+            location,
+            ...recentSearches.filter(
+                (item) =>
+                    item.lat !== location.lat ||
+                    item.lon !== location.lon
+            ),
+        ].slice(0, 5);
+
+        setRecentSearches(updatedRecent);
+
+        localStorage.setItem(
+            RECENT_SEARCHES_KEY,
+            JSON.stringify(updatedRecent)
+        );
+
+        localStorage.setItem(
+            SELECTED_LOCATION_KEY,
+            JSON.stringify(location)
+        );
+
+        window.dispatchEvent(
+            new CustomEvent('heather:location-selected', {
+                detail: location,
+            })
+        );
+
+        setOpen(false);
+        setQuery('');
+        setLocations([]);
+    }
+
+    // Keyboard navigation
+    function handleKeyDown(
+        event: React.KeyboardEvent<HTMLInputElement>
+    ) {
+        const items = query.trim() ? locations : recentSearches;
+
+        if (event.key === 'ArrowDown') {
+            event.preventDefault();
+
+            setActiveIndex((previous) =>
+                Math.min(previous + 1, items.length - 1)
+            );
+        }
+
+        if (event.key === 'ArrowUp') {
+            event.preventDefault();
+
+            setActiveIndex((previous) =>
+                Math.max(previous - 1, 0)
+            );
+        }
+
+        if (event.key === 'Enter' && items[activeIndex]) {
+            event.preventDefault();
+            selectLocation(items[activeIndex]);
+        }
+    }
+
+    const displayedLocations = query.trim()
+        ? locations
+        : recentSearches;
+
+    return (
+        <>
+            <Button
+                variant="outline"
+                className="w-full justify-between"
+                onClick={() => setOpen(true)}
+            >
+                <span className="flex items-center gap-2">
+                    <Search className="size-4" />
+                    Search a city...
+                </span>
+
+                <kbd className="text-xs text-muted-foreground">
+                    Ctrl K
+                </kbd>
+            </Button>
+
+            <Dialog
+                open={open}
+                onOpenChange={(value) => {
+                    setOpen(value);
+
+                    if (!value) {
+                        setQuery('');
+                        setLocations([]);
+                    }
+                }}
+            >
+                <DialogContent className="gap-3 p-3 sm:max-w-[560px]">
+                    <DialogTitle className="sr-only">
+                        Search locations
+                    </DialogTitle>
+
+                    <div className="flex items-center gap-2 border-b pb-3">
+                        <Search className="size-5 text-muted-foreground" />
+
+                        <Input
+                            autoFocus
+                            value={query}
+                            onChange={(event) => {
+                                setQuery(event.target.value);
+                                setActiveIndex(0);
+                            }}
+                            onKeyDown={handleKeyDown}
+                            placeholder="Search a city or location..."
+                            className="border-0 shadow-none focus-visible:ring-0"
+                        />
+                    </div>
+
+                    <div className="max-h-[320px] overflow-y-auto">
+                        {loading && (
+                            <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+                                <LoaderCircle className="size-4 animate-spin" />
+                                Searching locations...
+                            </div>
+                        )}
+
+                        {!loading && error && (
+                            <p className="py-8 text-center text-sm text-destructive">
+                                {error}
+                            </p>
+                        )}
+
+                        {!loading &&
+                            !error &&
+                            query.trim().length >= 2 &&
+                            locations.length === 0 && (
+                                <p className="py-8 text-center text-sm text-muted-foreground">
+                                    No locations found.
+                                </p>
+                            )}
+
+                        {!loading &&
+                            !error &&
+                            query.trim().length < 2 &&
+                            recentSearches.length === 0 && (
+                                <p className="py-8 text-center text-sm text-muted-foreground">
+                                    Start typing to search for a city.
+                                </p>
+                            )}
+
+                        {!loading &&
+                            displayedLocations.map((location, index) => (
+                                <button
+                                    key={`${location.lat}-${location.lon}`}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={activeIndex === index}
+                                    onMouseEnter={() => setActiveIndex(index)}
+                                    onClick={() => selectLocation(location)}
+                                    className={`flex w-full items-center gap-3 rounded-md px-3 py-3 text-left ${activeIndex === index
+                                            ? 'bg-muted'
+                                            : 'hover:bg-muted/50'
+                                        }`}
+                                >
+                                    {query.trim() ? (
+                                        <MapPin className="size-4 text-muted-foreground" />
+                                    ) : (
+                                        <Clock className="size-4 text-muted-foreground" />
+                                    )}
+
+                                    <span className="flex flex-col">
+                                        <span className="text-sm font-medium">
+                                            {location.name}
+                                        </span>
+
+                                        <span className="text-xs text-muted-foreground">
+                                            {[location.state, location.country]
+                                                .filter(Boolean)
+                                                .join(', ')}
+                                        </span>
+                                    </span>
+                                </button>
+                            ))}
+                    </div>
+
+                    <div className="border-t pt-2 text-xs text-muted-foreground">
+                        Navigate with ↑ ↓ and select with Enter
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
