@@ -10,18 +10,15 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSelectedLocation } from '@/hooks/use-selected-location';
 import { useWeatherUnit } from '@/hooks/use-weather-unit';
 import { getCurrentWeather } from '@/services/weather.service';
 
 import type { CurrentWeather } from '@/types/weather';
 
-const DEFAULT_COORDINATES = {
-    lat: 14.5995,
-    lon: 120.9842,
-};
-
 export default function Dashboard() {
     const { unit } = useWeatherUnit();
+    const location = useSelectedLocation();
 
     const [weather, setWeather] = useState<CurrentWeather | null>(null);
 
@@ -38,7 +35,8 @@ export default function Dashboard() {
 
             try {
                 const data = await getCurrentWeather({
-                    ...DEFAULT_COORDINATES,
+                    lat: location.lat,
+                    lon: location.lon,
                     units: unit,
                 });
 
@@ -61,7 +59,7 @@ export default function Dashboard() {
         return () => {
             cancelled = true;
         };
-    }, [unit]);
+    }, [location.lat, location.lon, unit]);
 
     if (loading) {
         return (
