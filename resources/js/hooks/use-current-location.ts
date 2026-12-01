@@ -46,7 +46,11 @@ export function useCurrentLocation() {
 
     // Ask once on first visit, when the user has never picked a location.
     useEffect(() => {
-        if (hasRequested.current || getStoredLocation()) {
+        if (
+            hasRequested.current ||
+            !window.isSecureContext ||
+            getStoredLocation()
+        ) {
             return;
         }
 

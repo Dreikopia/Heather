@@ -33,6 +33,15 @@ export function useGeolocation() {
 
     const getLocation = useCallback((): Promise<Coordinates> => {
         return new Promise((resolve, reject) => {
+            if (!window.isSecureContext) {
+                const message = 'Location needs a secure (HTTPS) connection.';
+
+                setError(message);
+                reject(new Error(message));
+
+                return;
+            }
+
             if (!navigator.geolocation) {
                 const message = 'Geolocation is not supported by your browser.';
 

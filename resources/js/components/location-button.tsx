@@ -9,7 +9,9 @@ import {
 import { useCurrentLocation } from '@/hooks/use-current-location';
 
 export function LocationButton() {
-    const { locate, loading } = useCurrentLocation();
+    const { locate, loading, error } = useCurrentLocation();
+
+    const label = error ?? 'Use my location';
 
     return (
         <Tooltip>
@@ -17,10 +19,10 @@ export function LocationButton() {
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Use my location"
+                    aria-label={label}
                     disabled={loading}
                     onClick={() => void locate()}
-                    className="h-9 w-9 cursor-pointer"
+                    className="relative h-9 w-9 shrink-0 cursor-pointer"
                 >
                     {loading ? (
                         <LoaderCircle
@@ -33,10 +35,17 @@ export function LocationButton() {
                             className="size-5 text-muted-foreground"
                         />
                     )}
+
+                    {error && !loading && (
+                        <span
+                            aria-hidden="true"
+                            className="absolute top-1 right-1 size-1.5 rounded-full bg-destructive"
+                        />
+                    )}
                 </Button>
             </TooltipTrigger>
 
-            <TooltipContent>Use my location</TooltipContent>
+            <TooltipContent>{label}</TooltipContent>
         </Tooltip>
     );
 }
