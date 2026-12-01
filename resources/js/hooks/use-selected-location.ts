@@ -1,44 +1,17 @@
-import { Location } from "@/types/location";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
+import {
+    LOCATION_SELECTED_EVENT,
+    SELECTED_LOCATION_KEY,
+    getSelectedLocation,
+} from '@/lib/selected-location';
 
-const STORAGE_KEY = 'heather:selected-location';
-
-const DEFAULT_LOCATION: Location = {
-    name: 'Manila',
-    country: 'PH',
-    lat: 14.5995,
-    lon: 120.9842,
-};
-
-function getStoredLocation(): Location {
-    if (typeof window === 'undefined') {
-        return DEFAULT_LOCATION;
-    }
-
-    const savedLocation = localStorage.getItem(STORAGE_KEY);
-
-    //Check the if something is saved return to default if there is doesn't
-    if (!savedLocation) {
-        return DEFAULT_LOCATION;
-    }
-
-    // Convert JSON into a JavaScript object
-    try {
-        return JSON.parse(savedLocation) as Location;
-    } catch {
-        //handled invalid JSON
-        localStorage.removeItem(STORAGE_KEY);
-        return DEFAULT_LOCATION;
-    }
-}
-
+import type { Location } from '@/types/location';
 
 export function useSelectedLocation() {
-    const [location, setLocation] = useState<Location>(getStoredLocation);
+    const [location, setLocation] = useState<Location>(getSelectedLocation);
 
     useEffect(() => {
-
         function handleLocationChange(event: Event) {
             const customEvent = event as CustomEvent<Location>;
 
@@ -46,24 +19,18 @@ export function useSelectedLocation() {
         }
 
         function handleStorageChange(event: StorageEvent) {
-            if (event.key === STORAGE_KEY) {
-                setLocation(getStoredLocation());
+            if (event.key === SELECTED_LOCATION_KEY) {
+                setLocation(getSelectedLocation());
             }
         }
 
-        window.addEventListener(
-            'heather:location-selected',
-            handleLocationChange,
-        );
+        window.addEventListener(LOCATION_SELECTED_EVENT, handleLocationChange);
 
-        window.addEventListener(
-            'storage',
-            handleStorageChange
-        );
+        window.addEventListener('storage', handleStorageChange);
 
         return () => {
             window.removeEventListener(
-                'heather:location-selected',
+                LOCATION_SELECTED_EVENT,
                 handleLocationChange,
             );
 

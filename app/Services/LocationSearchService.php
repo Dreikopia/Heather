@@ -28,4 +28,37 @@ class LocationSearchService
             ])
             ->all();
     }
+
+    /**
+     * @return array{
+     *     name: string,
+     *     country: string,
+     *     state: string|null,
+     *     lat: float,
+     *     lon: float
+     * }
+     */
+    public function reverse(float $lat, float $lon): array
+    {
+        $response = Http::acceptJson()
+            ->timeout(5)
+            ->get('https://api.openweathermap.org/geo/1.0/reverse', [
+                'lat' => $lat,
+                'lon' => $lon,
+                'limit' => 1,
+                'appid' => config('services.openweather.key'),
+            ]);
+
+        $response->throw();
+
+        $location = (array) data_get($response->json(), 0, []);
+
+        return [
+            'name' => (string) data_get($location, 'name', '') ?: 'My location',
+            'country' => (string) data_get($location, 'country', ''),
+            'state' => data_get($location, 'state'),
+            'lat' => (float) data_get($location, 'lat', $lat),
+            'lon' => (float) data_get($location, 'lon', $lon),
+        ];
+    }
 }

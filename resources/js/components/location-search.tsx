@@ -4,20 +4,17 @@ import { Clock, LoaderCircle, MapPin, Search } from 'lucide-react';
 
 import { searchLocations } from '@/services/weather.service';
 
+import { saveSelectedLocation } from '@/lib/selected-location';
+
 import type { Location } from '@/types/location';
 
 import { Button } from '@/components/ui/button';
 
 import { Input } from '@/components/ui/input';
 
-import {
-    Dialog,
-    DialogContent,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 const RECENT_SEARCHES_KEY = 'heather:recent-searches';
-const SELECTED_LOCATION_KEY = 'heather:selected-location';
 
 export function LocationSearch() {
     const [open, setOpen] = useState(false);
@@ -114,8 +111,7 @@ export function LocationSearch() {
             location,
             ...recentSearches.filter(
                 (item) =>
-                    item.lat !== location.lat ||
-                    item.lon !== location.lon
+                    item.lat !== location.lat || item.lon !== location.lon,
             ),
         ].slice(0, 5);
 
@@ -123,19 +119,10 @@ export function LocationSearch() {
 
         localStorage.setItem(
             RECENT_SEARCHES_KEY,
-            JSON.stringify(updatedRecent)
+            JSON.stringify(updatedRecent),
         );
 
-        localStorage.setItem(
-            SELECTED_LOCATION_KEY,
-            JSON.stringify(location)
-        );
-
-        window.dispatchEvent(
-            new CustomEvent('heather:location-selected', {
-                detail: location,
-            })
-        );
+        saveSelectedLocation(location);
 
         setOpen(false);
         setQuery('');
@@ -143,25 +130,21 @@ export function LocationSearch() {
     }
 
     // Keyboard navigation
-    function handleKeyDown(
-        event: React.KeyboardEvent<HTMLInputElement>
-    ) {
+    function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
         const items = query.trim() ? locations : recentSearches;
 
         if (event.key === 'ArrowDown') {
             event.preventDefault();
 
             setActiveIndex((previous) =>
-                Math.min(previous + 1, items.length - 1)
+                Math.min(previous + 1, items.length - 1),
             );
         }
 
         if (event.key === 'ArrowUp') {
             event.preventDefault();
 
-            setActiveIndex((previous) =>
-                Math.max(previous - 1, 0)
-            );
+            setActiveIndex((previous) => Math.max(previous - 1, 0));
         }
 
         if (event.key === 'Enter' && items[activeIndex]) {
@@ -170,9 +153,7 @@ export function LocationSearch() {
         }
     }
 
-    const displayedLocations = query.trim()
-        ? locations
-        : recentSearches;
+    const displayedLocations = query.trim() ? locations : recentSearches;
 
     return (
         <>
@@ -186,9 +167,7 @@ export function LocationSearch() {
                     Search a city...
                 </span>
 
-                <kbd className="text-xs text-muted-foreground">
-                    Ctrl K
-                </kbd>
+                <kbd className="text-xs text-muted-foreground">Ctrl K</kbd>
             </Button>
 
             <Dialog
@@ -264,10 +243,11 @@ export function LocationSearch() {
                                     aria-selected={activeIndex === index}
                                     onMouseEnter={() => setActiveIndex(index)}
                                     onClick={() => selectLocation(location)}
-                                    className={`flex w-full items-center gap-3 rounded-md px-3 py-3 text-left ${activeIndex === index
+                                    className={`flex w-full items-center gap-3 rounded-md px-3 py-3 text-left ${
+                                        activeIndex === index
                                             ? 'bg-muted'
                                             : 'hover:bg-muted/50'
-                                        }`}
+                                    }`}
                                 >
                                     {query.trim() ? (
                                         <MapPin className="size-4 text-muted-foreground" />

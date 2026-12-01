@@ -19,7 +19,7 @@ export const getCurrentWeather = async (params: WeatherParams) => {
         '/weather/current',
         {
             params,
-        }
+        },
     );
 
     return response.data.data;
@@ -30,21 +30,18 @@ export const getHourlyForecast = async (params: WeatherParams) => {
         '/weather/hourly',
         {
             params,
-        }
+        },
     );
 
     return response.data.data;
 };
 
 export const searchLocations = async (query: string) => {
-    const response = await api.get<ApiResponse<Location[]>>(
-        '/weather/search',
-        {
-            params: {
-                query,
-            },
-        }
-    );
+    const response = await api.get<ApiResponse<Location[]>>('/weather/search', {
+        params: {
+            query,
+        },
+    });
 
     return response.data.data;
 };
@@ -54,7 +51,7 @@ export const reverseGeocode = async (coordinates: Coordinates) => {
         '/weather/reverse-geocode',
         {
             params: coordinates,
-        }
+        },
     );
 
     return response.data.data;
