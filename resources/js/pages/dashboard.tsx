@@ -4,6 +4,7 @@ import AlertError from '@/components/alert-error';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { HourlyRibbon } from '@/components/weather/hourly-ribbon';
 import { WeatherMap } from '@/components/weather/weather-map';
 import { useSelectedLocation } from '@/hooks/use-selected-location';
 import { useWeatherUnit } from '@/hooks/use-weather-unit';
@@ -257,7 +258,7 @@ export default function Dashboard() {
     }, [location.lat, location.lon, unit]);
 
     return (
-        <div className="mx-auto w-full max-w-[1440px] p-6">
+        <div className="mx-auto w-full max-w-[1440px] space-y-8 p-6">
             <div className="grid gap-4 lg:grid-cols-12">
                 <Card className="gap-5 py-5 shadow-none lg:col-span-8">
                     {loading && <CurrentConditionsSkeleton />}
@@ -291,11 +292,11 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            <div className="mt-8">
-                <Suspense fallback={<HourlyWeatherFallback />}>
-                    <HourlyWeather location={location} unit={unit} />
-                </Suspense>
-            </div>
+            <HourlyRibbon location={location} unit={unit} />
+
+            <Suspense fallback={<HourlyWeatherFallback />}>
+                <HourlyWeather location={location} unit={unit} />
+            </Suspense>
         </div>
     );
 }
