@@ -190,6 +190,10 @@ export function buildChartData(
     metric: HourlyMetricConfig,
     unit: WeatherUnit,
 ): HourlyChartPoint[] {
+    if (!hours || hours.length === 0) {
+        return [];
+    }
+
     return hours.map((hour) => {
         let raw: number | null = null;
 

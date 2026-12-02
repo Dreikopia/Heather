@@ -98,25 +98,25 @@ function CurrentConditions({
         value: string;
         detail?: string;
     }> = [
-        {
-            label: 'Humidity',
-            value: `${weather.humidity}%`,
-            detail: `Dew ${Math.round(dewPoint(weather.temperature, weather.humidity, unit))}°${temperatureUnit}`,
-        },
-        {
-            label: 'Wind',
-            value: `${windSpeed} ${windSpeedUnit}`,
-            detail: compassPoint(weather.windDirection),
-        },
-        {
-            label: 'Pressure',
-            value: `${weather.pressure} hPa`,
-        },
-        {
-            label: 'Visibility',
-            value: visibility,
-        },
-    ];
+            {
+                label: 'Humidity',
+                value: `${weather.humidity}%`,
+                detail: `Dew ${Math.round(dewPoint(weather.temperature, weather.humidity, unit))}°${temperatureUnit}`,
+            },
+            {
+                label: 'Wind',
+                value: `${windSpeed} ${windSpeedUnit}`,
+                detail: compassPoint(weather.windDirection),
+            },
+            {
+                label: 'Pressure',
+                value: `${weather.pressure} hPa`,
+            },
+            {
+                label: 'Visibility',
+                value: visibility,
+            },
+        ];
 
     return (
         <>

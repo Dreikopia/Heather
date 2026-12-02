@@ -33,6 +33,10 @@ interface HourlyChartProps {
 export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
     const config = getHourlyMetric(metric);
 
+    if (!hours || hours.length === 0) {
+        return null;
+    }
+
     const data = useMemo(
         () => buildChartData(hours, config, unit),
         [hours, config, unit],
