@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 
 import AlertError from '@/components/alert-error';
 import { Badge } from '@/components/ui/badge';
@@ -7,31 +7,33 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WeatherMap } from '@/components/weather/weather-map';
 import { useSelectedLocation } from '@/hooks/use-selected-location';
 import { useWeatherUnit } from '@/hooks/use-weather-unit';
+import { compassPoint, windUnit } from '@/lib/weather';
 import { getCurrentWeather } from '@/services/weather-service';
 
 import type { CurrentWeather, WeatherUnit } from '@/types/weather';
 
-const COMPASS_POINTS = [
-    'N',
-    'NNE',
-    'NE',
-    'ENE',
-    'E',
-    'ESE',
-    'SE',
-    'SSE',
-    'S',
-    'SSW',
-    'SW',
-    'WSW',
-    'W',
-    'WNW',
-    'NW',
-    'NNW',
-] as const;
+const HourlyWeather = lazy(() =>
+    import('@/components/weather/hourly-weather').then((module) => ({
+        default: module.HourlyWeather,
+    })),
+);
 
-function compassPoint(degrees: number): string {
-    return COMPASS_POINTS[Math.round(degrees / 22.5) % COMPASS_POINTS.length];
+function HourlyWeatherFallback() {
+    return (
+        <Card className="gap-5 py-5 shadow-none">
+            <CardHeader>
+                <Skeleton className="h-6 w-40" />
+
+                <Skeleton className="h-3 w-32" />
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+                <Skeleton className="h-8 w-full max-w-3xl" />
+
+                <Skeleton className="h-[240px] w-full" />
+            </CardContent>
+        </Card>
+    );
 }
 
 function countryName(code: string): string {
@@ -76,12 +78,9 @@ function CurrentConditions({
 }: CurrentConditionsProps) {
     const temperatureUnit = unit === 'metric' ? 'C' : 'F';
 
-    const windSpeed =
-        unit === 'metric'
-            ? Math.round(weather.windSpeed * 3.6)
-            : Math.round(weather.windSpeed);
+    const windSpeed = weather.windSpeed.toFixed(1);
 
-    const windSpeedUnit = unit === 'metric' ? 'km/h' : 'mph';
+    const windSpeedUnit = windUnit(unit);
 
     const visibility =
         unit === 'metric'
@@ -290,6 +289,12 @@ export default function Dashboard() {
                 <div className="lg:col-span-4">
                     <WeatherMap location={location} />
                 </div>
+            </div>
+
+            <div className="mt-8">
+                <Suspense fallback={<HourlyWeatherFallback />}>
+                    <HourlyWeather location={location} unit={unit} />
+                </Suspense>
             </div>
         </div>
     );
