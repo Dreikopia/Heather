@@ -7,19 +7,15 @@ use Illuminate\Support\Uri;
 test('it returns the next 24 hours of normalized hourly forecast', function () {
     Http::preventStrayRequests();
 
-    $hourly = collect(range(0, 24))
+    $list = collect(range(0, 24))
         ->map(fn (int $index): array => [
             'dt' => 1700000000 + ($index * 3600),
-            'temp' => 30.5,
-            'feels_like' => 34.2,
-            'humidity' => 74,
-            'wind_speed' => 3.6,
-            'wind_deg' => 180,
-            'pop' => 0.4,
-            'pressure' => 1012,
-            'clouds' => 40,
-            'uvi' => 7.5,
-            'visibility' => 10000,
+            'main' => [
+                'temp' => 30.5,
+                'feels_like' => 34.2,
+                'humidity' => 74,
+                'pressure' => 1012,
+            ],
             'weather' => [
                 [
                     'main' => 'Clouds',
@@ -27,13 +23,17 @@ test('it returns the next 24 hours of normalized hourly forecast', function () {
                     'icon' => '03d',
                 ],
             ],
+            'clouds' => ['all' => 40],
+            'wind' => ['speed' => 3.6, 'deg' => 180],
+            'pop' => 0.4,
+            'visibility' => 10000,
         ])
         ->all();
 
     Http::fake([
         'api.openweathermap.org/*' => Http::response([
-            'timezone' => 'Asia/Manila',
-            'hourly' => $hourly,
+            'city' => ['timezone' => 28800],
+            'list' => $list,
         ]),
     ]);
 
@@ -50,7 +50,7 @@ test('it returns the next 24 hours of normalized hourly forecast', function () {
         ->assertJsonPath('data.0.precipitationProbability', 0.4)
         ->assertJsonPath('data.0.pressure', 1012)
         ->assertJsonPath('data.0.cloudCover', 40)
-        ->assertJsonPath('data.0.uvIndex', 7.5)
+        ->assertJsonPath('data.0.uvIndex', 0)
         ->assertJsonPath('data.0.visibility', 10000)
         ->assertJsonPath('data.0.condition', 'Clouds')
         ->assertJsonPath('data.0.description', 'scattered clouds')
@@ -59,11 +59,10 @@ test('it returns the next 24 hours of normalized hourly forecast', function () {
     Http::assertSent(function (Request $request): bool {
         $query = Uri::of($request->url())->query()->all();
 
-        return str_starts_with($request->url(), 'https://api.openweathermap.org/data/3.0/onecall?')
+        return str_starts_with($request->url(), 'https://api.openweathermap.org/data/2.5/forecast?')
             && $query['lat'] === '14.5995'
             && $query['lon'] === '120.9842'
-            && $query['units'] === 'metric'
-            && $query['exclude'] === 'current,minutely,daily,alerts';
+            && $query['units'] === 'metric';
     });
 });
 

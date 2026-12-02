@@ -100,12 +100,11 @@ class WeatherService
 
         $response = Http::acceptJson()
             ->timeout(10)
-            ->get('https://api.openweathermap.org/data/3.0/onecall', [
+            ->get('https://api.openweathermap.org/data/2.5/forecast', [
                 'lat' => $lat,
                 'lon' => $lon,
                 'units' => $units,
                 'appid' => $apiKey,
-                'exclude' => 'current,minutely,daily,alerts',
             ])
             ->throw();
 
@@ -133,24 +132,32 @@ class WeatherService
      */
     private function normalizeHourlyForecast(array $payload): array
     {
-        $timezone = (string) (data_get($payload, 'timezone') ?: 'UTC');
+        $offsetSeconds = (int) data_get($payload, 'city.timezone', 0);
+        $timezone = new \DateTimeZone(
+            sprintf(
+                '%s%02d:%02d',
+                $offsetSeconds >= 0 ? '+' : '-',
+                abs((int) ($offsetSeconds / 3600)),
+                abs((int) (($offsetSeconds % 3600) / 60))
+            )
+        );
 
-        return collect(data_get($payload, 'hourly', []))
+        return collect(data_get($payload, 'list', []))
             ->take(24)
             ->map(function (array $hour) use ($timezone): array {
                 $condition = (array) data_get($hour, 'weather.0', []);
 
                 return [
                     'time' => Carbon::createFromTimestamp((int) data_get($hour, 'dt', 0), $timezone)->toIso8601String(),
-                    'temperature' => (float) data_get($hour, 'temp', 0),
-                    'feelsLike' => (float) data_get($hour, 'feels_like', 0),
-                    'humidity' => (int) data_get($hour, 'humidity', 0),
-                    'windSpeed' => (float) data_get($hour, 'wind_speed', 0),
-                    'windDirection' => (int) data_get($hour, 'wind_deg', 0),
+                    'temperature' => (float) data_get($hour, 'main.temp', 0),
+                    'feelsLike' => (float) data_get($hour, 'main.feels_like', 0),
+                    'humidity' => (int) data_get($hour, 'main.humidity', 0),
+                    'windSpeed' => (float) data_get($hour, 'wind.speed', 0),
+                    'windDirection' => (int) data_get($hour, 'wind.deg', 0),
                     'precipitationProbability' => (float) data_get($hour, 'pop', 0),
-                    'pressure' => (int) data_get($hour, 'pressure', 0),
-                    'cloudCover' => (int) data_get($hour, 'clouds', 0),
-                    'uvIndex' => (float) data_get($hour, 'uvi', 0),
+                    'pressure' => (int) data_get($hour, 'main.pressure', 0),
+                    'cloudCover' => (int) data_get($hour, 'clouds.all', 0),
+                    'uvIndex' => 0.0,
                     'visibility' => (int) data_get($hour, 'visibility', 0),
                     'condition' => (string) ($condition['main'] ?? ''),
                     'description' => (string) ($condition['description'] ?? ''),
