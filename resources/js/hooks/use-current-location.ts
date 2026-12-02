@@ -9,7 +9,7 @@ import {
     saveSelectedLocation,
 } from '@/lib/selected-location';
 
-import { reverseGeocode } from '@/services/weather.service';
+import { reverseGeocode } from '@/services/weather-service';
 
 export function useCurrentLocation() {
     const { getLocation, loading, error } = useGeolocation();

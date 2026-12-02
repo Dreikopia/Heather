@@ -7,7 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WeatherMap } from '@/components/weather/weather-map';
 import { useSelectedLocation } from '@/hooks/use-selected-location';
 import { useWeatherUnit } from '@/hooks/use-weather-unit';
-import { getCurrentWeather } from '@/services/weather.service';
+import { getCurrentWeather } from '@/services/weather-service';
 
 import type { CurrentWeather, WeatherUnit } from '@/types/weather';
 

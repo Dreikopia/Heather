@@ -24,18 +24,17 @@ export interface CurrentWeather extends Coordinates {
 
 export interface HourlyForecast {
     time: string;
-
     temperature: number;
     feelsLike: number;
-
-    condition: string;
-    icon: string;
-
-    precipitation: number;
     humidity: number;
     windSpeed: number;
+    windDirection: number;
+    precipitationProbability: number;
     pressure: number;
     cloudCover: number;
     uvIndex: number;
     visibility: number;
+    condition: string;
+    description: string;
+    icon: string;
 }

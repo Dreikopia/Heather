@@ -10,6 +10,9 @@ import type {
 
 import type { Location, Coordinates } from '@/types/location';
 
+interface HourlyParams extends Coordinates {
+    units: WeatherUnit;
+}
 interface WeatherParams extends Coordinates {
     units: WeatherUnit;
 }
@@ -25,7 +28,7 @@ export const getCurrentWeather = async (params: WeatherParams) => {
     return response.data.data;
 };
 
-export const getHourlyForecast = async (params: WeatherParams) => {
+export const getHourlyForecast = async (params: HourlyParams) => {
     const response = await api.get<ApiResponse<HourlyForecast[]>>(
         '/weather/hourly',
         {

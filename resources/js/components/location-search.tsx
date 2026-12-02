@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { Clock, LoaderCircle, MapPin, Search } from 'lucide-react';
 
-import { searchLocations } from '@/services/weather.service';
+import { searchLocations } from '@/services/weather-service';
 
 import { saveSelectedLocation } from '@/lib/selected-location';
 
