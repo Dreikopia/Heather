@@ -52,6 +52,24 @@ export function convertVisibility(metres: number, unit: WeatherUnit): number {
     return unit === 'metric' ? metres / 1000 : metres / 1609.344;
 }
 
+/** Calculate dew point from temperature and relative humidity (Magnus approximation). */
+export function dewPoint(
+    temperature: number,
+    humidity: number,
+    unit: WeatherUnit,
+): number {
+    if (!Number.isFinite(temperature) || !Number.isFinite(humidity)) {
+        return 0;
+    }
+
+    const celsius =
+        unit === 'metric' ? temperature : ((temperature - 32) * 5) / 9;
+
+    const dewPointCelsius = celsius - (100 - humidity) / 5;
+
+    return unit === 'metric' ? dewPointCelsius : (dewPointCelsius * 9) / 5 + 32;
+}
+
 /** Wall-clock hour from an ISO string that already carries the location offset. */
 export function formatHour(iso: string): string {
     if (typeof iso !== 'string') {

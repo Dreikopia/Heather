@@ -51,6 +51,19 @@ export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
         return `${config.label} for the next ${data.length} hours, from ${low} to ${high}.`;
     }, [config, data, unit]);
 
+    const normalValue = useMemo(() => {
+        if (!config.normal || data.length === 0) {
+            return null;
+        }
+
+        const values = data.map((_, index) =>
+            config.normal!(hours[index], unit),
+        );
+        const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+
+        return config.format(avg, unit);
+    }, [config, data, hours, unit]);
+
     const chartConfig = {
         value: {
             label: config.label,
@@ -79,7 +92,7 @@ export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
             tickLine={false}
             axisLine={false}
             tickMargin={10}
-            minTickGap={28}
+            minTickGap={64}
         />
     );
 
@@ -122,6 +135,11 @@ export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
                                     {point.condition}
                                     {point.detail ? ` · ${point.detail}` : ''}
                                 </span>
+                                {normalValue && (
+                                    <span className="text-[11px] font-normal text-muted-foreground">
+                                        Normal: {normalValue}
+                                    </span>
+                                )}
                             </div>
                         );
                     }}

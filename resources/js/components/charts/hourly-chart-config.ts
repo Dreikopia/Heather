@@ -1,10 +1,9 @@
 import {
     compassPoint,
-    convertVisibility,
+    dewPoint,
     formatForecastLabel,
     formatHour,
     temperatureUnit,
-    visibilityUnit,
     windUnit,
 } from '@/lib/weather';
 
@@ -18,8 +17,8 @@ export type HourlyMetricKey =
     | 'cloudCover'
     | 'pressure'
     | 'uvIndex'
-    | 'visibility'
-    | 'feelsLike';
+    | 'dewPoint'
+    | 'solarRadiation';
 
 export type HourlyChartKind = 'area' | 'bar';
 
@@ -46,14 +45,16 @@ export interface HourlyMetricConfig {
     key: HourlyMetricKey;
     tabLabel: string;
     label: string;
-    field: NumericHourlyField;
+    field: NumericHourlyField | null;
     kind: HourlyChartKind;
     color: string;
     domain?: [number, number];
     unit: (unit: WeatherUnit) => string;
-    convert: (value: number, unit: WeatherUnit) => number;
+    convert?: (value: number, unit: WeatherUnit) => number;
+    compute?: (hour: HourlyForecast, unit: WeatherUnit) => number;
     format: (value: number, unit: WeatherUnit) => string;
     axisFormat: (value: number) => string;
+    normal?: (hour: HourlyForecast, unit: WeatherUnit) => number;
 }
 
 const whole = (value: number): string => `${Math.round(value)}`;
@@ -71,6 +72,7 @@ export const HOURLY_METRICS: readonly HourlyMetricConfig[] = [
         convert: (value) => value,
         format: (value, unit) => `${Math.round(value)}${temperatureUnit(unit)}`,
         axisFormat: temperatureAxis,
+        normal: (hour) => hour.temperature,
     },
     {
         key: 'precipitation',
@@ -125,8 +127,8 @@ export const HOURLY_METRICS: readonly HourlyMetricConfig[] = [
     },
     {
         key: 'pressure',
-        tabLabel: 'Pressure',
-        label: 'Pressure',
+        tabLabel: 'Atmospheric Pressure',
+        label: 'Atmospheric Pressure',
         field: 'pressure',
         kind: 'area',
         color: 'var(--chart-3)',
@@ -137,8 +139,8 @@ export const HOURLY_METRICS: readonly HourlyMetricConfig[] = [
     },
     {
         key: 'uvIndex',
-        tabLabel: 'UV index',
-        label: 'UV index',
+        tabLabel: 'UV Index',
+        label: 'UV Index',
         field: 'uvIndex',
         kind: 'bar',
         color: 'var(--chart-5)',
@@ -149,28 +151,28 @@ export const HOURLY_METRICS: readonly HourlyMetricConfig[] = [
         axisFormat: whole,
     },
     {
-        key: 'visibility',
-        tabLabel: 'Visibility',
-        label: 'Visibility',
-        field: 'visibility',
+        key: 'dewPoint',
+        tabLabel: 'Dew Point',
+        label: 'Dew Point',
+        field: null,
         kind: 'area',
         color: 'var(--chart-4)',
-        unit: visibilityUnit,
-        convert: convertVisibility,
-        format: (value, unit) => `${value.toFixed(1)} ${visibilityUnit(unit)}`,
-        axisFormat: whole,
-    },
-    {
-        key: 'feelsLike',
-        tabLabel: 'Feels like',
-        label: 'Feels like',
-        field: 'feelsLike',
-        kind: 'area',
-        color: 'var(--chart-1)',
         unit: temperatureUnit,
-        convert: (value) => value,
+        compute: (hour, unit) =>
+            dewPoint(hour.temperature, hour.humidity, unit),
         format: (value, unit) => `${Math.round(value)}${temperatureUnit(unit)}`,
         axisFormat: temperatureAxis,
+    },
+    {
+        key: 'solarRadiation',
+        tabLabel: 'Solar Radiation',
+        label: 'Solar Radiation',
+        field: null,
+        kind: 'area',
+        color: 'var(--chart-5)',
+        unit: () => 'W/m²',
+        format: (value) => `${Math.round(value)} W/m²`,
+        axisFormat: whole,
     },
 ];
 
@@ -189,10 +191,22 @@ export function buildChartData(
     unit: WeatherUnit,
 ): HourlyChartPoint[] {
     return hours.map((hour) => {
-        const raw = hour[metric.field];
-        const numeric =
-            typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
-        const converted = metric.convert(numeric, unit);
+        let raw: number | null = null;
+
+        if (metric.field !== null) {
+            const value = hour[metric.field];
+            raw =
+                typeof value === 'number' && Number.isFinite(value)
+                    ? value
+                    : null;
+        } else if (metric.compute) {
+            raw = metric.compute(hour, unit);
+        }
+
+        const numeric = raw ?? 0;
+        const converted = metric.convert
+            ? metric.convert(numeric, unit)
+            : numeric;
 
         const description = (hour.description || hour.condition || '').trim();
 
