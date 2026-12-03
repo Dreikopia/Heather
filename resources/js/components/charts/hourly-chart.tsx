@@ -52,7 +52,7 @@ export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
         const low = config.format(Math.min(...values), unit);
         const high = config.format(Math.max(...values), unit);
 
-        return `${config.label} for the next ${data.length} hours, from ${low} to ${high}.`;
+        return `${config.label} for the next ${data.length * 3} hours, from ${low} to ${high}.`;
     }, [config, data, unit]);
 
     const normalValue = useMemo(() => {
