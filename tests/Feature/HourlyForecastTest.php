@@ -4,12 +4,12 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Uri;
 
-test('it returns the next 24 hours of normalized hourly forecast', function () {
+test('it returns the next 24 hours in 3-hour steps of normalized hourly forecast', function () {
     Http::preventStrayRequests();
 
     $list = collect(range(0, 24))
         ->map(fn (int $index): array => [
-            'dt' => 1700000000 + ($index * 3600),
+            'dt' => 1700000000 + ($index * 10800),
             'main' => [
                 'temp' => 30.5,
                 'feels_like' => 34.2,
@@ -40,7 +40,7 @@ test('it returns the next 24 hours of normalized hourly forecast', function () {
     $response = $this->getJson('/api/weather/hourly?lat=14.5995&lon=120.9842&units=metric');
 
     $response->assertOk()
-        ->assertJsonCount(24, 'data')
+        ->assertJsonCount(8, 'data')
         ->assertJsonPath('data.0.time', '2023-11-15T06:13:20+08:00')
         ->assertJsonPath('data.0.temperature', 30.5)
         ->assertJsonPath('data.0.feelsLike', 34.2)
@@ -54,7 +54,8 @@ test('it returns the next 24 hours of normalized hourly forecast', function () {
         ->assertJsonPath('data.0.visibility', 10000)
         ->assertJsonPath('data.0.condition', 'Clouds')
         ->assertJsonPath('data.0.description', 'scattered clouds')
-        ->assertJsonPath('data.0.icon', '03d');
+        ->assertJsonPath('data.0.icon', '03d')
+        ->assertJsonPath('data.7.time', '2023-11-16T03:13:20+08:00');
 
     Http::assertSent(function (Request $request): bool {
         $query = Uri::of($request->url())->query()->all();

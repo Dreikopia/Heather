@@ -73,6 +73,9 @@ class WeatherService
     }
 
     /**
+     * Returns the next 24 hours in 3-hour steps (8 cells) from the free
+     * OpenWeather 5-day / 3-hour forecast endpoint.
+     *
      * @return array<int, array{
      *     time: string,
      *     temperature: float,
@@ -143,7 +146,7 @@ class WeatherService
         );
 
         return collect(data_get($payload, 'list', []))
-            ->take(24)
+            ->take(8)
             ->map(function (array $hour) use ($timezone): array {
                 $condition = (array) data_get($hour, 'weather.0', []);
 

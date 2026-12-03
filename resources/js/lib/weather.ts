@@ -81,6 +81,24 @@ export function formatHour(iso: string): string {
     return match?.[1] ?? iso;
 }
 
+/** Wall-clock hour with AM/PM suffix from an ISO string with location offset. */
+export function formatHourAmPm(iso: string): {
+    hour: string;
+    period: 'AM' | 'PM';
+} {
+    const match = iso.match(/T(\d{2}):\d{2}/);
+
+    if (!match) {
+        return { hour: '--', period: 'AM' };
+    }
+
+    const h = Number(match[1]);
+    const period = h >= 12 ? 'PM' : 'AM';
+    const displayHour = h === 0 ? 12 : h > 12 ? h - 12 : h;
+
+    return { hour: String(displayHour), period };
+}
+
 /** Wall-clock weekday and hour, without shifting into the browser timezone. */
 export function formatForecastLabel(iso: string): string {
     if (typeof iso !== 'string') {

@@ -40,7 +40,7 @@ export function HourlyWeather({ location, unit }: HourlyWeatherProps) {
                 <CardTitle className="text-xl">Hourly forecast</CardTitle>
 
                 <p className="text-xs text-muted-foreground">
-                    Next 24 hours · {location.name}
+                    Next 24 hours · 3-hour steps · {location.name}
                 </p>
             </CardHeader>
 

@@ -4,7 +4,7 @@ import AlertError from '@/components/alert-error';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { HourlyRibbon } from '@/components/weather/hourly-ribbon';
+import { ForecastRibbon } from '@/components/weather/forecast-ribbon';
 import { WeatherMap } from '@/components/weather/weather-map';
 import { useSelectedLocation } from '@/hooks/use-selected-location';
 import { useWeatherUnit } from '@/hooks/use-weather-unit';
@@ -292,7 +292,7 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            <HourlyRibbon location={location} unit={unit} />
+            <ForecastRibbon location={location} unit={unit} />
 
             <Suspense fallback={<HourlyWeatherFallback />}>
                 <HourlyWeather location={location} unit={unit} />

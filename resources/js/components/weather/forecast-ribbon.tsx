@@ -25,12 +25,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { formatHourAmPm, temperatureUnit } from '@/lib/weather';
 import { getHourlyForecast } from '@/services/weather-service';
 
 import type { Location } from '@/types/location';
 import type { HourlyForecast, WeatherUnit } from '@/types/weather';
 
-interface HourlyRibbonProps {
+interface ForecastRibbonProps {
     location: Location;
     unit: WeatherUnit;
 }
@@ -148,10 +149,6 @@ function precipitationChance(value: number): number {
     return Math.round(Math.min(1, Math.max(0, value)) * 100);
 }
 
-function temperatureUnit(unit: WeatherUnit): string {
-    return unit === 'metric' ? '°C' : '°F';
-}
-
 function ForecastHeader({ right }: { right?: ReactNode }) {
     return (
         <CardHeader className="flex flex-row items-start justify-between gap-4 border-b px-5 py-4">
@@ -161,7 +158,7 @@ function ForecastHeader({ right }: { right?: ReactNode }) {
                 </CardTitle>
 
                 <p className="text-xs text-muted-foreground">
-                    Local time, scroll for later
+                    Local time · 3-hour steps
                 </p>
             </div>
 
@@ -209,7 +206,7 @@ function ForecastSkeleton() {
                 {Array.from({ length: 8 }).map((_, index) => (
                     <div
                         key={index}
-                        className="flex min-w-[72px] flex-1 flex-col items-center gap-2 border-r border-border/60 px-2 py-3 last:border-r-0"
+                        className="flex min-w-[72px] flex-1 flex-col items-center gap-2 border-r border-border px-2 py-3 last:border-r-0"
                     >
                         <Skeleton className="h-3 w-8" />
 
@@ -225,7 +222,7 @@ function ForecastSkeleton() {
     );
 }
 
-export function HourlyRibbon({ location, unit }: HourlyRibbonProps) {
+export function ForecastRibbon({ location, unit }: ForecastRibbonProps) {
     const [forecast, setForecast] = useState<HourlyForecast[] | null>(null);
 
     const [loading, setLoading] = useState(true);
@@ -287,6 +284,8 @@ export function HourlyRibbon({ location, unit }: HourlyRibbonProps) {
             <ForecastSummary high={high} low={low} unit={unit} />
         ) : undefined;
 
+    const now = Date.now();
+
     return (
         <Card className="gap-0 overflow-hidden py-0 shadow-none">
             <ForecastHeader
@@ -326,7 +325,7 @@ export function HourlyRibbon({ location, unit }: HourlyRibbonProps) {
                 <CardContent className="p-0">
                     <div
                         role="region"
-                        aria-label="24 hour forecast"
+                        aria-label="24-hour forecast in 3-hour steps"
                         tabIndex={0}
                         className="overflow-x-auto overscroll-x-contain focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
                     >
@@ -339,9 +338,26 @@ export function HourlyRibbon({ location, unit }: HourlyRibbonProps) {
                                 );
 
                                 const time = localTimeParts(hour.time);
+                                const hourLabel = formatHourAmPm(hour.time);
 
-                                const timeLabel =
-                                    index === 0 ? 'Now' : (time?.hour ?? '--');
+                                const isFirstDayHour = index === 0;
+                                const previousDate =
+                                    index > 0
+                                        ? forecast[index - 1].time.slice(0, 10)
+                                        : null;
+                                const currentDate = hour.time.slice(0, 10);
+                                const dayChanged =
+                                    previousDate && previousDate !== currentDate;
+
+                                const isCurrentHour =
+                                    index === 0 &&
+                                    Math.abs(
+                                        new Date(hour.time).getTime() - now,
+                                    ) <= 60 * 60 * 1000;
+
+                                const timeLabel = isCurrentHour
+                                    ? 'Now'
+                                    : `${hourLabel.hour} ${hourLabel.period}`;
 
                                 const description =
                                     hour.description || hour.condition;
@@ -365,28 +381,42 @@ export function HourlyRibbon({ location, unit }: HourlyRibbonProps) {
                                         aria-label={accessibleLabel}
                                         title={accessibleLabel}
                                         className={cn(
-                                            'flex min-w-[72px] flex-1 snap-start flex-col items-center gap-2 border-r border-border/60 px-2 py-3 last:border-r-0',
-                                            index === 0 && 'bg-secondary/60',
+                                            'flex min-w-[72px] flex-1 snap-start flex-col items-center gap-2 border-r border-border px-2 py-3 last:border-r-0',
+                                            isCurrentHour && 'border-b-2 border-primary pb-1',
                                         )}
                                     >
+                                        {dayChanged && (
+                                            <p
+                                                className="text-[10px] uppercase tracking-wider text-muted-foreground"
+                                            >
+                                                {new Date(
+                                                    hour.time,
+                                                ).toLocaleDateString(undefined, {
+                                                    weekday: 'short',
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                })}
+                                            </p>
+                                        )}
+
                                         <time
                                             dateTime={hour.time}
                                             className={cn(
-                                                'font-mono text-[11px] tabular-nums',
-                                                index === 0
-                                                    ? 'font-medium text-foreground'
-                                                    : 'text-muted-foreground',
+                                                'font-mono tabular-nums',
+                                                isCurrentHour
+                                                    ? 'font-medium text-foreground text-xs'
+                                                    : 'text-muted-foreground text-xs',
                                             )}
                                         >
                                             {timeLabel}
                                         </time>
 
                                         <Icon
-                                            className={cn('size-5', tone)}
+                                            className={cn('size-4', tone)}
                                             aria-hidden="true"
                                         />
 
-                                        <span className="font-mono text-base font-medium tabular-nums">
+                                        <span className="font-mono text-sm font-medium tabular-nums">
                                             {roundedTemperature(
                                                 hour.temperature,
                                             )}
