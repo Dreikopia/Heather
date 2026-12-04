@@ -385,3 +385,7 @@ and email verification. Its submit button is `button-primary`, full width.
 - **Map:** Mapbox GL, themed light and dark, public token only in frontend config.
 - **Fonts:** Instrument Sans via the app stylesheet; monospace via the system stack. No webfont for mono.
 - **Sync rule:** any change to a token ships in the same change as the matching `resources/css/app.css` edit and a passing `npx @google/design.md lint DESIGN.md`.
+
+## Known gaps (PRD alignment)
+
+The UV Index hourly tab always renders `0`. The backend's free OpenWeather `forecast` endpoint does not return UV data, and `WeatherService::normalizeHourlyForecast` hardcodes `uvIndex => 0.0`. This is a data-availability limitation, not a UI bug: the tab and chart remain in place per PRD 5.9, but the value is not populated until a provider/plan that supplies UV is wired in. Caching is intentionally out of this change and is tracked separately.
