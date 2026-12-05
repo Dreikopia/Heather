@@ -2,11 +2,21 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 class LocationSearchService
 {
     public function search(string $query): array
+    {
+        return Cache::remember(
+            "location:search:{$query}",
+            config('weather.cache.search', 86400),
+            fn () => $this->searchApi($query)
+        );
+    }
+
+    private function searchApi(string $query): array
     {
         $response = Http::acceptJson()
             ->timeout(5)
@@ -39,6 +49,24 @@ class LocationSearchService
      * }
      */
     public function reverse(float $lat, float $lon): array
+    {
+        return Cache::remember(
+            "reverse_geocode:{$lat}:{$lon}",
+            config('weather.cache.reverse_geocode', 86400),
+            fn () => $this->reverseApi($lat, $lon)
+        );
+    }
+
+    /**
+     * @return array{
+     *     name: string,
+     *     country: string,
+     *     state: string|null,
+     *     lat: float,
+     *     lon: float
+     * }
+     */
+    private function reverseApi(float $lat, float $lon): array
     {
         $response = Http::acceptJson()
             ->timeout(5)

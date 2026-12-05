@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -28,6 +29,34 @@ class WeatherService
      * }
      */
     public function getCurrentWeather(float $lat, float $lon, string $units): array
+    {
+        return Cache::remember(
+            "weather:current:{$lat}:{$lon}:{$units}",
+            config('weather.cache.current', 300),
+            fn () => $this->fetchCurrentWeather($lat, $lon, $units)
+        );
+    }
+
+    /**
+     * @return array{
+     *     location: string,
+     *     country: string,
+     *     lat: float,
+     *     lon: float,
+     *     temperature: float,
+     *     feelsLike: float,
+     *     condition: string,
+     *     description: string,
+     *     icon: string,
+     *     humidity: int,
+     *     windSpeed: float,
+     *     windDirection: int,
+     *     pressure: int,
+     *     visibility: int,
+     *     cloudCover: int
+     * }
+     */
+    private function fetchCurrentWeather(float $lat, float $lon, string $units): array
     {
         $apiKey = config('services.openweather.key');
 
@@ -94,6 +123,33 @@ class WeatherService
      * }>
      */
     public function getHourlyForecast(float $lat, float $lon, string $units): array
+    {
+        return Cache::remember(
+            "weather:hourly:{$lat}:{$lon}:{$units}",
+            config('weather.cache.hourly', 600),
+            fn () => $this->fetchHourlyForecast($lat, $lon, $units)
+        );
+    }
+
+    /**
+     * @return array<int, array{
+     *     time: string,
+     *     temperature: float,
+     *     feelsLike: float,
+     *     humidity: int,
+     *     windSpeed: float,
+     *     windDirection: int,
+     *     precipitationProbability: float,
+     *     pressure: int,
+     *     cloudCover: int,
+     *     uvIndex: float,
+     *     visibility: int,
+     *     condition: string,
+     *     description: string,
+     *     icon: string
+     * }>
+     */
+    private function fetchHourlyForecast(float $lat, float $lon, string $units): array
     {
         $apiKey = config('services.openweather.key');
 
