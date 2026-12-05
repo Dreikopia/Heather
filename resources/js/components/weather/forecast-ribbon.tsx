@@ -1,23 +1,4 @@
-import { useEffect, useState } from 'react';
-
-import {
-    Cloud,
-    CloudDrizzle,
-    CloudFog,
-    CloudLightning,
-    CloudMoon,
-    CloudOff,
-    CloudRain,
-    CloudSnow,
-    CloudSun,
-    Cloudy,
-    Droplet,
-    Moon,
-    RefreshCw,
-    Sun,
-} from 'lucide-react';
-
-import type { LucideIcon } from 'lucide-react';
+import { CloudOff, Droplet, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import AlertError from '@/components/alert-error';
@@ -25,20 +6,21 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { formatHourAmPm, temperatureUnit } from '@/lib/weather';
-import { getHourlyForecast } from '@/services/weather-service';
+import {
+    formatForecastDate,
+    formatHourAmPm,
+    temperatureUnit,
+} from '@/lib/weather';
+import { conditionVisual } from '@/lib/weather-visual';
 
-import type { Location } from '@/types/location';
 import type { HourlyForecast, WeatherUnit } from '@/types/weather';
 
 interface ForecastRibbonProps {
-    location: Location;
+    forecast: HourlyForecast[] | null;
+    loading: boolean;
+    error: string | null;
     unit: WeatherUnit;
-}
-
-interface ConditionVisual {
-    Icon: LucideIcon;
-    tone: string;
+    onRetry: () => void;
 }
 
 const MONTH_NAMES = [
@@ -71,70 +53,6 @@ function localTimeParts(
         hour,
         label: `${day} ${MONTH_NAMES[Number(month) - 1] ?? month} ${hour}:00`,
     };
-}
-
-function conditionVisual(hour: HourlyForecast): ConditionVisual {
-    const code = hour.icon.slice(0, 2);
-    const isNight = hour.icon.endsWith('n');
-
-    switch (code) {
-        case '01':
-            return {
-                Icon: isNight ? Moon : Sun,
-                tone: 'text-chart-5',
-            };
-        case '02':
-            return {
-                Icon: isNight ? CloudMoon : CloudSun,
-                tone: 'text-chart-5',
-            };
-        case '03':
-            return { Icon: Cloud, tone: 'text-chart-4' };
-        case '04':
-            return { Icon: Cloudy, tone: 'text-chart-4' };
-        case '09':
-            return { Icon: CloudDrizzle, tone: 'text-chart-2' };
-        case '10':
-            return { Icon: CloudRain, tone: 'text-chart-2' };
-        case '11':
-            return { Icon: CloudLightning, tone: 'text-chart-1' };
-        case '13':
-            return { Icon: CloudSnow, tone: 'text-chart-2' };
-        case '50':
-            return { Icon: CloudFog, tone: 'text-muted-foreground' };
-    }
-
-    const condition = hour.condition.toLowerCase();
-
-    if (condition.includes('thunder')) {
-        return { Icon: CloudLightning, tone: 'text-chart-1' };
-    }
-
-    if (condition.includes('rain') || condition.includes('drizzle')) {
-        return { Icon: CloudRain, tone: 'text-chart-2' };
-    }
-
-    if (condition.includes('snow')) {
-        return { Icon: CloudSnow, tone: 'text-chart-2' };
-    }
-
-    if (condition.includes('clear')) {
-        return { Icon: isNight ? Moon : Sun, tone: 'text-chart-5' };
-    }
-
-    if (condition.includes('cloud')) {
-        return { Icon: Cloud, tone: 'text-chart-4' };
-    }
-
-    if (
-        condition.includes('mist') ||
-        condition.includes('fog') ||
-        condition.includes('haze')
-    ) {
-        return { Icon: CloudFog, tone: 'text-muted-foreground' };
-    }
-
-    return { Icon: Cloud, tone: 'text-chart-4' };
 }
 
 function roundedTemperature(value: number): string {
@@ -222,53 +140,13 @@ function ForecastSkeleton() {
     );
 }
 
-export function ForecastRibbon({ location, unit }: ForecastRibbonProps) {
-    const [forecast, setForecast] = useState<HourlyForecast[] | null>(null);
-
-    const [loading, setLoading] = useState(true);
-
-    const [error, setError] = useState<string | null>(null);
-
-    const [reloadToken, setReloadToken] = useState(0);
-
-    useEffect(() => {
-        let cancelled = false;
-
-        const fetchForecast = async () => {
-            setLoading(true);
-            setError(null);
-
-            try {
-                const data = await getHourlyForecast({
-                    lat: location.lat,
-                    lon: location.lon,
-                    units: unit,
-                });
-
-                if (!cancelled) {
-                    setForecast(data);
-                }
-            } catch {
-                if (!cancelled) {
-                    setForecast(null);
-                    setError(
-                        'The hourly forecast could not be loaded. Check your connection and try again.',
-                    );
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoading(false);
-                }
-            }
-        };
-
-        void fetchForecast();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [location.lat, location.lon, unit, reloadToken]);
-
+export function ForecastRibbon({
+    forecast,
+    loading,
+    error,
+    unit,
+    onRetry,
+}: ForecastRibbonProps) {
     const temperatures =
         forecast
             ?.map((hour) => hour.temperature)
@@ -306,7 +184,7 @@ export function ForecastRibbon({ location, unit }: ForecastRibbonProps) {
                         variant="outline"
                         size="sm"
                         className="mt-3"
-                        onClick={() => setReloadToken((token) => token + 1)}
+                        onClick={onRetry}
                     >
                         <RefreshCw className="size-4" />
                         Try again
@@ -331,7 +209,10 @@ export function ForecastRibbon({ location, unit }: ForecastRibbonProps) {
                     >
                         <ol className="flex min-w-full snap-x snap-mandatory">
                             {forecast.map((hour, index) => {
-                                const { Icon, tone } = conditionVisual(hour);
+                                const { Icon, tone } = conditionVisual(
+                                    hour.icon,
+                                    hour.condition,
+                                );
 
                                 const chance = precipitationChance(
                                     hour.precipitationProbability,
@@ -340,20 +221,21 @@ export function ForecastRibbon({ location, unit }: ForecastRibbonProps) {
                                 const time = localTimeParts(hour.time);
                                 const hourLabel = formatHourAmPm(hour.time);
 
-                                const isFirstDayHour = index === 0;
                                 const previousDate =
                                     index > 0
                                         ? forecast[index - 1].time.slice(0, 10)
                                         : null;
                                 const currentDate = hour.time.slice(0, 10);
                                 const dayChanged =
-                                    previousDate && previousDate !== currentDate;
+                                    previousDate &&
+                                    previousDate !== currentDate;
 
                                 const isCurrentHour =
                                     index === 0 &&
                                     Math.abs(
                                         new Date(hour.time).getTime() - now,
-                                    ) <= 60 * 60 * 1000;
+                                    ) <=
+                                        60 * 60 * 1000;
 
                                 const timeLabel = isCurrentHour
                                     ? 'Now'
@@ -382,30 +264,23 @@ export function ForecastRibbon({ location, unit }: ForecastRibbonProps) {
                                         title={accessibleLabel}
                                         className={cn(
                                             'flex min-w-[72px] flex-1 snap-start flex-col items-center gap-2 border-r border-border px-2 py-3 last:border-r-0',
-                                            isCurrentHour && 'border-b-2 border-primary pb-1',
+                                            isCurrentHour &&
+                                                'border-b-2 border-primary pb-1',
                                         )}
                                     >
-                                        {dayChanged && (
-                                            <p
-                                                className="text-[10px] uppercase tracking-wider text-muted-foreground"
-                                            >
-                                                {new Date(
-                                                    hour.time,
-                                                ).toLocaleDateString(undefined, {
-                                                    weekday: 'short',
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                })}
-                                            </p>
-                                        )}
+                                        <p className="min-h-3 text-[10px] text-muted-foreground">
+                                            {dayChanged
+                                                ? formatForecastDate(hour.time)
+                                                : ''}
+                                        </p>
 
                                         <time
                                             dateTime={hour.time}
                                             className={cn(
                                                 'font-mono tabular-nums',
                                                 isCurrentHour
-                                                    ? 'font-medium text-foreground text-xs'
-                                                    : 'text-muted-foreground text-xs',
+                                                    ? 'text-xs font-medium text-foreground'
+                                                    : 'text-xs text-muted-foreground',
                                             )}
                                         >
                                             {timeLabel}

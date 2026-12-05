@@ -18,7 +18,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
     return (
         <>
             <div className="border-b border-sidebar-border/80">
-                <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
+                <div className="mx-auto flex flex-col gap-2 px-4 py-3 md:h-16 md:max-w-7xl md:flex-row md:items-center md:gap-0 md:py-0">
                     <Link
                         href={dashboard()}
                         prefetch
@@ -27,14 +27,16 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         <AppLogo />
                     </Link>
 
-                    <div className="ml-auto flex items-center space-x-2">
-                        <div className="relative flex items-center space-x-1">
+                    <div className="flex w-full min-w-0 items-center gap-2 md:ml-auto md:w-auto">
+                        <div className="flex min-w-0 flex-1 items-center gap-1 md:flex-none">
                             <LocationSearch />
                             <LocationButton />
-                            <div className="ml-1 hidden gap-1 lg:flex"></div>
                         </div>
-                        <UnitToggle />
-                        <ThemeToggle />
+
+                        <div className="flex shrink-0 items-center gap-1">
+                            <UnitToggle />
+                            <ThemeToggle />
+                        </div>
                     </div>
                 </div>
             </div>

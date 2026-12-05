@@ -6,12 +6,10 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useAppearance } from '@/hooks/use-appearance';
-import { cn } from '@/lib/utils';
 
 export function ThemeToggle() {
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const isDark = resolvedAppearance === 'dark';
-    const label = `Switch to ${isDark ? 'light' : 'dark'} mode`;
 
     return (
         <Tooltip>
@@ -19,33 +17,23 @@ export function ThemeToggle() {
                 <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={label}
+                    aria-label="Toggle light or dark mode"
                     onClick={() => updateAppearance(isDark ? 'light' : 'dark')}
                     className="group h-9 w-9 cursor-pointer"
                 >
                     <span className="relative flex size-5 items-center justify-center">
                         <Sun
                             aria-hidden="true"
-                            className={cn(
-                                'absolute size-5 text-muted-foreground transition duration-200 group-hover:text-foreground motion-reduce:transition-none',
-                                isDark
-                                    ? 'scale-0 -rotate-90 opacity-0'
-                                    : 'scale-100 rotate-0 opacity-100',
-                            )}
+                            className="absolute size-5 scale-100 rotate-0 text-muted-foreground opacity-100 transition duration-200 group-hover:text-foreground motion-reduce:transition-none dark:scale-0 dark:-rotate-90 dark:opacity-0"
                         />
                         <Moon
                             aria-hidden="true"
-                            className={cn(
-                                'absolute size-5 text-muted-foreground transition duration-200 group-hover:text-foreground motion-reduce:transition-none',
-                                isDark
-                                    ? 'scale-100 rotate-0 opacity-100'
-                                    : 'scale-0 rotate-90 opacity-0',
-                            )}
+                            className="absolute size-5 scale-0 rotate-90 text-muted-foreground opacity-0 transition duration-200 group-hover:text-foreground motion-reduce:transition-none dark:scale-100 dark:rotate-0 dark:opacity-100"
                         />
                     </span>
                 </Button>
             </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
+            <TooltipContent>Toggle light or dark mode</TooltipContent>
         </Tooltip>
     );
 }

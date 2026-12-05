@@ -16,6 +16,10 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 const RECENT_SEARCHES_KEY = 'heather:recent-searches';
 
+const IS_MAC =
+    typeof navigator !== 'undefined' &&
+    /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
 export function LocationSearch() {
     const [open, setOpen] = useState(false);
 
@@ -159,15 +163,18 @@ export function LocationSearch() {
         <>
             <Button
                 variant="outline"
-                className="w-full justify-between"
+                aria-keyshortcuts="Control+K Meta+K"
+                className="w-full min-w-0 justify-between md:w-auto md:min-w-[220px]"
                 onClick={() => setOpen(true)}
             >
-                <span className="flex items-center gap-2">
-                    <Search className="size-4" />
-                    Search a city...
+                <span className="flex min-w-0 items-center gap-2">
+                    <Search className="size-4 shrink-0" />
+                    <span className="truncate">Search a city...</span>
                 </span>
 
-                <kbd className="text-xs text-muted-foreground">Ctrl K</kbd>
+                <kbd className="hidden text-xs text-muted-foreground sm:inline">
+                    {IS_MAC ? '⌘K' : 'Ctrl K'}
+                </kbd>
             </Button>
 
             <Dialog
@@ -239,8 +246,11 @@ export function LocationSearch() {
                                 <button
                                     key={`${location.lat}-${location.lon}`}
                                     type="button"
-                                    role="option"
-                                    aria-selected={activeIndex === index}
+                                    aria-current={
+                                        activeIndex === index
+                                            ? 'true'
+                                            : undefined
+                                    }
                                     onMouseEnter={() => setActiveIndex(index)}
                                     onClick={() => selectLocation(location)}
                                     className={`flex w-full items-center gap-3 rounded-md px-3 py-3 text-left ${

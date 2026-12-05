@@ -8,6 +8,7 @@ use App\Services\LocationSearchService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use RuntimeException;
 
 class LocationSearchController extends Controller
 {
@@ -22,10 +23,12 @@ class LocationSearchController extends Controller
                 'data' => $locations,
             ]);
 
-        } catch (ConnectionException|RequestException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
+            report($e);
+
             return response()->json([
                 'message' => 'Unable to search locations right now',
-            ], 500);
+            ], 503);
         }
     }
 }

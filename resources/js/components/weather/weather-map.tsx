@@ -19,7 +19,7 @@ const MARKER_DOT_CLASS =
     'size-3 rounded-full bg-primary ring-4 ring-primary/20';
 
 const MARKER_LABEL_CLASS =
-    'mt-1 rounded-md border border-border bg-background/90 px-1.5 py-0.5 font-sans text-[11px] font-medium text-foreground backdrop-blur-sm';
+    'mt-1 block max-w-[150px] truncate rounded-sm border border-border bg-background/90 px-1.5 py-0.5 font-sans text-[11px] font-medium text-foreground backdrop-blur-sm';
 
 function formatCoordinate(
     value: number,
@@ -82,11 +82,12 @@ export function WeatherMap({ location }: WeatherMapProps) {
 
         map.addControl(
             new mapboxgl.NavigationControl({ showCompass: false }),
-            'bottom-right',
+            'top-right',
         );
 
         const markerElement = document.createElement('div');
-        markerElement.className = 'flex flex-col items-center';
+        markerElement.className =
+            'pointer-events-none flex flex-col items-center';
 
         const markerDot = document.createElement('span');
         markerDot.className = MARKER_DOT_CLASS;
@@ -109,6 +110,7 @@ export function WeatherMap({ location }: WeatherMapProps) {
         markerRef.current = marker;
 
         map.on('load', () => {
+            setMapError(null);
             setIsLoaded(true);
         });
 
@@ -123,7 +125,11 @@ export function WeatherMap({ location }: WeatherMapProps) {
         });
 
         map.on('error', (event) => {
-            setMapError(event.error?.message ?? 'Unknown map error');
+            if (!map.loaded()) {
+                setMapError(
+                    event.error?.message ?? 'The map could not be loaded.',
+                );
+            }
         });
 
         return () => {
@@ -191,18 +197,21 @@ export function WeatherMap({ location }: WeatherMapProps) {
         <div
             role="region"
             aria-label={`Map of ${location.name}`}
-            className="relative h-[240px] w-full overflow-hidden rounded-xl border bg-muted lg:h-full lg:min-h-[240px]"
+            className="relative h-[200px] w-full overflow-hidden rounded-lg border bg-muted lg:h-full lg:min-h-[220px]"
         >
             {MAPBOX_TOKEN ? (
                 <>
                     <div ref={mapContainerRef} className="h-full w-full" />
 
-                    <div className="pointer-events-none absolute top-3 left-3 rounded-md border border-border bg-background/85 px-2 py-1 font-mono text-[11px] text-muted-foreground tabular-nums backdrop-blur-sm">
+                    <div className="pointer-events-none absolute top-3 left-3 rounded-sm border border-border bg-background/85 px-2 py-1 font-mono text-[11px] text-muted-foreground tabular-nums backdrop-blur-sm">
                         {coordinates}
                     </div>
 
                     {!isLoaded && !mapError && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-muted">
+                        <div
+                            aria-live="polite"
+                            className="absolute inset-0 flex items-center justify-center bg-muted/80 backdrop-blur-sm"
+                        >
                             <p className="text-xs text-muted-foreground">
                                 Loading map…
                             </p>
@@ -210,8 +219,19 @@ export function WeatherMap({ location }: WeatherMapProps) {
                     )}
 
                     {mapError && (
-                        <div className="absolute right-3 bottom-3 left-3 rounded-md border border-border bg-background/95 p-2 text-xs text-destructive backdrop-blur-sm">
-                            Unable to load the map: {mapError}
+                        <div
+                            aria-live="polite"
+                            className="absolute inset-0 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+                        >
+                            <div className="max-w-[260px] rounded-md border border-border bg-background/95 p-3 text-center">
+                                <p className="text-xs font-medium text-destructive">
+                                    Map unavailable
+                                </p>
+
+                                <p className="mt-1 text-[11px] text-muted-foreground">
+                                    {mapError}
+                                </p>
+                            </div>
                         </div>
                     )}
                 </>

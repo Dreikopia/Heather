@@ -50,7 +50,7 @@ test('it returns the next 24 hours in 3-hour steps of normalized hourly forecast
         ->assertJsonPath('data.0.precipitationProbability', 0.4)
         ->assertJsonPath('data.0.pressure', 1012)
         ->assertJsonPath('data.0.cloudCover', 40)
-        ->assertJsonPath('data.0.uvIndex', 0)
+        ->assertJsonPath('data.0.uvIndex', null)
         ->assertJsonPath('data.0.visibility', 10000)
         ->assertJsonPath('data.0.condition', 'Clouds')
         ->assertJsonPath('data.0.description', 'scattered clouds')

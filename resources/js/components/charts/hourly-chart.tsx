@@ -33,10 +33,6 @@ interface HourlyChartProps {
 export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
     const config = getHourlyMetric(metric);
 
-    if (!hours || hours.length === 0) {
-        return null;
-    }
-
     const data = useMemo(
         () => buildChartData(hours, config, unit),
         [hours, config, unit],
@@ -56,17 +52,38 @@ export function HourlyChart({ hours, metric, unit }: HourlyChartProps) {
     }, [config, data, unit]);
 
     const normalValue = useMemo(() => {
-        if (!config.normal || data.length === 0) {
+        if (!config.normal || !hours || hours.length === 0) {
             return null;
         }
 
-        const values = data.map((_, index) =>
-            config.normal!(hours[index], unit),
-        );
-        const avg = values.reduce((sum, v) => sum + v, 0) / values.length;
+        const values = hours
+            .map((hour) => config.normal!(hour, unit))
+            .filter((value) => Number.isFinite(value));
+
+        if (values.length === 0) {
+            return null;
+        }
+
+        const avg =
+            values.reduce((sum, value) => sum + value, 0) / values.length;
 
         return config.format(avg, unit);
-    }, [config, data, hours, unit]);
+    }, [config, hours, unit]);
+
+    if (!hours || hours.length === 0) {
+        return null;
+    }
+
+    if (data.length === 0) {
+        return (
+            <div className="flex h-[240px] items-center justify-center rounded-md bg-secondary px-6">
+                <p className="text-center text-sm text-muted-foreground">
+                    No {config.label.toLowerCase()} data available for this
+                    location.
+                </p>
+            </div>
+        );
+    }
 
     const chartConfig = {
         value: {

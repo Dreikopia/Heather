@@ -15,6 +15,7 @@ class WeatherService
      *     country: string,
      *     lat: float,
      *     lon: float,
+     *     observedAt: string|null,
      *     temperature: float,
      *     feelsLike: float,
      *     condition: string,
@@ -24,7 +25,7 @@ class WeatherService
      *     windSpeed: float,
      *     windDirection: int,
      *     pressure: int,
-     *     visibility: int,
+     *     visibility: int|null,
      *     cloudCover: int
      * }
      */
@@ -77,12 +78,18 @@ class WeatherService
         $payload = (array) $response->json();
 
         $condition = (array) data_get($payload, 'weather.0', []);
+        $observedAt = data_get($payload, 'dt');
+        $visibility = data_get($payload, 'visibility');
+        $timezone = $this->timezoneFromOffset((int) data_get($payload, 'timezone', 0));
 
         return [
             'location' => (string) data_get($payload, 'name', ''),
             'country' => (string) data_get($payload, 'sys.country', ''),
             'lat' => (float) data_get($payload, 'coord.lat', $lat),
             'lon' => (float) data_get($payload, 'coord.lon', $lon),
+            'observedAt' => is_numeric($observedAt)
+                ? Carbon::createFromTimestamp((int) $observedAt, $timezone)->toIso8601String()
+                : null,
 
             'temperature' => (float) data_get($payload, 'main.temp', 0),
             'feelsLike' => (float) data_get($payload, 'main.feels_like', 0),
@@ -96,7 +103,7 @@ class WeatherService
             'windDirection' => (int) data_get($payload, 'wind.deg', 0),
 
             'pressure' => (int) data_get($payload, 'main.pressure', 0),
-            'visibility' => (int) data_get($payload, 'visibility', 0),
+            'visibility' => is_numeric($visibility) ? (int) $visibility : null,
             'cloudCover' => (int) data_get($payload, 'clouds.all', 0),
         ];
     }
@@ -115,8 +122,8 @@ class WeatherService
      *     precipitationProbability: float,
      *     pressure: int,
      *     cloudCover: int,
-     *     uvIndex: float,
-     *     visibility: int,
+     *     uvIndex: float|null,
+     *     visibility: int|null,
      *     condition: string,
      *     description: string,
      *     icon: string
@@ -142,8 +149,8 @@ class WeatherService
      *     precipitationProbability: float,
      *     pressure: int,
      *     cloudCover: int,
-     *     uvIndex: float,
-     *     visibility: int,
+     *     uvIndex: float|null,
+     *     visibility: int|null,
      *     condition: string,
      *     description: string,
      *     icon: string
@@ -182,8 +189,8 @@ class WeatherService
      *     precipitationProbability: float,
      *     pressure: int,
      *     cloudCover: int,
-     *     uvIndex: float,
-     *     visibility: int,
+     *     uvIndex: float|null,
+     *     visibility: int|null,
      *     condition: string,
      *     description: string,
      *     icon: string
@@ -191,20 +198,13 @@ class WeatherService
      */
     private function normalizeHourlyForecast(array $payload): array
     {
-        $offsetSeconds = (int) data_get($payload, 'city.timezone', 0);
-        $timezone = new \DateTimeZone(
-            sprintf(
-                '%s%02d:%02d',
-                $offsetSeconds >= 0 ? '+' : '-',
-                abs((int) ($offsetSeconds / 3600)),
-                abs((int) (($offsetSeconds % 3600) / 60))
-            )
-        );
+        $timezone = $this->timezoneFromOffset((int) data_get($payload, 'city.timezone', 0));
 
         return collect(data_get($payload, 'list', []))
             ->take(8)
             ->map(function (array $hour) use ($timezone): array {
                 $condition = (array) data_get($hour, 'weather.0', []);
+                $visibility = data_get($hour, 'visibility');
 
                 return [
                     'time' => Carbon::createFromTimestamp((int) data_get($hour, 'dt', 0), $timezone)->toIso8601String(),
@@ -216,8 +216,8 @@ class WeatherService
                     'precipitationProbability' => (float) data_get($hour, 'pop', 0),
                     'pressure' => (int) data_get($hour, 'main.pressure', 0),
                     'cloudCover' => (int) data_get($hour, 'clouds.all', 0),
-                    'uvIndex' => 0.0,
-                    'visibility' => (int) data_get($hour, 'visibility', 0),
+                    'uvIndex' => null,
+                    'visibility' => is_numeric($visibility) ? (int) $visibility : null,
                     'condition' => (string) ($condition['main'] ?? ''),
                     'description' => (string) ($condition['description'] ?? ''),
                     'icon' => (string) ($condition['icon'] ?? ''),
@@ -225,5 +225,18 @@ class WeatherService
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Build a fixed-offset timezone from OpenWeather's seconds-from-UTC value.
+     */
+    private function timezoneFromOffset(int $offsetSeconds): \DateTimeZone
+    {
+        return new \DateTimeZone(sprintf(
+            '%s%02d:%02d',
+            $offsetSeconds >= 0 ? '+' : '-',
+            abs(intdiv($offsetSeconds, 3600)),
+            abs(intdiv($offsetSeconds % 3600, 60))
+        ));
     }
 }

@@ -99,6 +99,32 @@ export function formatHourAmPm(iso: string): {
     return { hour: String(displayHour), period };
 }
 
+/** Wall-clock date, without shifting into the browser timezone. */
+export function formatForecastDate(iso: string): string {
+    if (typeof iso !== 'string') {
+        return '';
+    }
+
+    const date = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+    if (!date) {
+        return '';
+    }
+
+    const timestamp = Date.UTC(
+        Number(date[1]),
+        Number(date[2]) - 1,
+        Number(date[3]),
+    );
+
+    return new Intl.DateTimeFormat(undefined, {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+    }).format(timestamp);
+}
+
 /** Wall-clock weekday and hour, without shifting into the browser timezone. */
 export function formatForecastLabel(iso: string): string {
     if (typeof iso !== 'string') {

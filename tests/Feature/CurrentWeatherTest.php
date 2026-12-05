@@ -8,6 +8,8 @@ test('it returns normalized current weather', function () {
             'name' => 'Manila',
             'sys' => ['country' => 'PH'],
             'coord' => ['lat' => 14.5995, 'lon' => 120.9842],
+            'dt' => 1700000000,
+            'timezone' => 28800,
             'weather' => [
                 [
                     'main' => 'Clouds',
@@ -36,6 +38,7 @@ test('it returns normalized current weather', function () {
                 'country' => 'PH',
                 'lat' => 14.5995,
                 'lon' => 120.9842,
+                'observedAt' => '2023-11-15T06:13:20+08:00',
                 'temperature' => 30.5,
                 'feelsLike' => 34.2,
                 'condition' => 'Clouds',

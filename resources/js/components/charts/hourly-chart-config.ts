@@ -1,9 +1,10 @@
 import {
     compassPoint,
-    dewPoint,
+    convertVisibility,
     formatForecastLabel,
     formatHour,
     temperatureUnit,
+    visibilityUnit,
     windUnit,
 } from '@/lib/weather';
 
@@ -17,8 +18,8 @@ export type HourlyMetricKey =
     | 'cloudCover'
     | 'pressure'
     | 'uvIndex'
-    | 'dewPoint'
-    | 'solarRadiation';
+    | 'visibility'
+    | 'feelsLike';
 
 export type HourlyChartKind = 'area' | 'bar';
 
@@ -45,13 +46,12 @@ export interface HourlyMetricConfig {
     key: HourlyMetricKey;
     tabLabel: string;
     label: string;
-    field: NumericHourlyField | null;
+    field: NumericHourlyField;
     kind: HourlyChartKind;
     color: string;
     domain?: [number, number];
     unit: (unit: WeatherUnit) => string;
     convert?: (value: number, unit: WeatherUnit) => number;
-    compute?: (hour: HourlyForecast, unit: WeatherUnit) => number;
     format: (value: number, unit: WeatherUnit) => string;
     axisFormat: (value: number) => string;
     normal?: (hour: HourlyForecast, unit: WeatherUnit) => number;
@@ -151,28 +151,28 @@ export const HOURLY_METRICS: readonly HourlyMetricConfig[] = [
         axisFormat: whole,
     },
     {
-        key: 'dewPoint',
-        tabLabel: 'Dew Point',
-        label: 'Dew Point',
-        field: null,
+        key: 'visibility',
+        tabLabel: 'Visibility',
+        label: 'Visibility',
+        field: 'visibility',
         kind: 'area',
         color: 'var(--chart-4)',
-        unit: temperatureUnit,
-        compute: (hour, unit) =>
-            dewPoint(hour.temperature, hour.humidity, unit),
-        format: (value, unit) => `${Math.round(value)}${temperatureUnit(unit)}`,
-        axisFormat: temperatureAxis,
+        unit: visibilityUnit,
+        convert: convertVisibility,
+        format: (value, unit) => `${value.toFixed(1)} ${visibilityUnit(unit)}`,
+        axisFormat: whole,
     },
     {
-        key: 'solarRadiation',
-        tabLabel: 'Solar Radiation',
-        label: 'Solar Radiation',
-        field: null,
+        key: 'feelsLike',
+        tabLabel: 'Feels like',
+        label: 'Feels like',
+        field: 'feelsLike',
         kind: 'area',
-        color: 'var(--chart-5)',
-        unit: () => 'W/m²',
-        format: (value) => `${Math.round(value)} W/m²`,
-        axisFormat: whole,
+        color: 'var(--chart-1)',
+        unit: temperatureUnit,
+        convert: (value) => value,
+        format: (value, unit) => `${Math.round(value)}${temperatureUnit(unit)}`,
+        axisFormat: temperatureAxis,
     },
 ];
 
@@ -194,39 +194,38 @@ export function buildChartData(
         return [];
     }
 
-    return hours.map((hour) => {
-        let raw: number | null = null;
+    return hours
+        .map((hour): HourlyChartPoint | null => {
+            const raw = hour[metric.field];
 
-        if (metric.field !== null) {
-            const value = hour[metric.field];
-            raw =
-                typeof value === 'number' && Number.isFinite(value)
-                    ? value
-                    : null;
-        } else if (metric.compute) {
-            raw = metric.compute(hour, unit);
-        }
+            if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+                return null;
+            }
 
-        const numeric = raw ?? 0;
-        const converted = metric.convert
-            ? metric.convert(numeric, unit)
-            : numeric;
+            const converted = metric.convert ? metric.convert(raw, unit) : raw;
 
-        const description = (hour.description || hour.condition || '').trim();
+            if (!Number.isFinite(converted)) {
+                return null;
+            }
 
-        return {
-            hour: formatHour(hour.time),
-            label: formatForecastLabel(hour.time),
-            condition: description
-                ? description.charAt(0).toUpperCase() + description.slice(1)
-                : 'Forecast',
-            detail:
-                metric.key === 'wind'
-                    ? compassPoint(hour.windDirection)
-                    : undefined,
-            value: Number.isFinite(converted)
-                ? Math.round(converted * 10) / 10
-                : 0,
-        };
-    });
+            const description = (
+                hour.description ||
+                hour.condition ||
+                ''
+            ).trim();
+
+            return {
+                hour: formatHour(hour.time),
+                label: formatForecastLabel(hour.time),
+                condition: description
+                    ? description.charAt(0).toUpperCase() + description.slice(1)
+                    : 'Forecast',
+                detail:
+                    metric.key === 'wind'
+                        ? compassPoint(hour.windDirection)
+                        : undefined,
+                value: Math.round(converted * 10) / 10,
+            };
+        })
+        .filter((point): point is HourlyChartPoint => point !== null);
 }

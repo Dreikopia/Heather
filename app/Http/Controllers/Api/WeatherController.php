@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CurrentWeatherRequest;
 use App\Http\Requests\WeatherRequest;
 use App\Services\WeatherService;
 use Illuminate\Http\Client\ConnectionException;
@@ -15,7 +14,7 @@ class WeatherController extends Controller
 {
     public function __construct(private WeatherService $weatherService) {}
 
-    public function current(CurrentWeatherRequest $request): JsonResponse
+    public function current(WeatherRequest $request): JsonResponse
     {
         try {
             $weather = $this->weatherService->getCurrentWeather(

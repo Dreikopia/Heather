@@ -5,6 +5,7 @@ export type WeatherUnit = 'metric' | 'imperial';
 export interface CurrentWeather extends Coordinates {
     location: string;
     country: string;
+    observedAt: string | null;
 
     temperature: number;
     feelsLike: number;
@@ -18,7 +19,7 @@ export interface CurrentWeather extends Coordinates {
     windDirection: number;
 
     pressure: number;
-    visibility: number;
+    visibility: number | null;
     cloudCover: number;
 }
 
@@ -32,8 +33,8 @@ export interface HourlyForecast {
     precipitationProbability: number;
     pressure: number;
     cloudCover: number;
-    uvIndex: number;
-    visibility: number;
+    uvIndex: number | null;
+    visibility: number | null;
     condition: string;
     description: string;
     icon: string;

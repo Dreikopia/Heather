@@ -80,3 +80,15 @@ test('it handles openweather service exceptions', function () {
             'message' => 'Unable to determine your location right now.',
         ]);
 });
+
+test('it handles a missing openweather api key for reverse geocoding', function () {
+    config(['services.openweather.key' => null]);
+
+    Http::fake();
+
+    $response = $this->getJson('/api/weather/reverse-geocode?lat=14.5547&lon=121.0244');
+
+    $response->assertStatus(503);
+
+    Http::assertNothingSent();
+});

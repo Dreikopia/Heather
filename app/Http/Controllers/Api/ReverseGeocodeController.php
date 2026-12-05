@@ -8,6 +8,7 @@ use App\Services\LocationSearchService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use RuntimeException;
 
 class ReverseGeocodeController extends Controller
 {
@@ -22,7 +23,7 @@ class ReverseGeocodeController extends Controller
             return response()->json([
                 'data' => $location,
             ]);
-        } catch (ConnectionException|RequestException $e) {
+        } catch (ConnectionException|RequestException|RuntimeException $e) {
             report($e);
 
             return response()->json([

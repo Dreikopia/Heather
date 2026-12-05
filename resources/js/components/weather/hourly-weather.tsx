@@ -11,14 +11,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useHourlyForecast } from '@/hooks/use-hourly-forecast';
 
 import type { Location } from '@/types/location';
-import type { WeatherUnit } from '@/types/weather';
+import type { HourlyForecast, WeatherUnit } from '@/types/weather';
 
 interface HourlyWeatherProps {
     location: Location;
     unit: WeatherUnit;
+    forecast: HourlyForecast[] | null;
+    loading: boolean;
+    error: string | null;
+    onRetry: () => void;
 }
 
 function HourlyWeatherSkeleton() {
@@ -30,8 +33,14 @@ function HourlyWeatherSkeleton() {
     );
 }
 
-export function HourlyWeather({ location, unit }: HourlyWeatherProps) {
-    const { data, loading, error, retry } = useHourlyForecast(location, unit);
+export function HourlyWeather({
+    location,
+    unit,
+    forecast,
+    loading,
+    error,
+    onRetry,
+}: HourlyWeatherProps) {
     const [metric, setMetric] = useState<HourlyMetricKey>('overview');
 
     return (
@@ -54,13 +63,13 @@ export function HourlyWeather({ location, unit }: HourlyWeatherProps) {
                             title="Forecast unavailable"
                         />
 
-                        <Button variant="outline" size="sm" onClick={retry}>
+                        <Button variant="outline" size="sm" onClick={onRetry}>
                             Try again
                         </Button>
                     </div>
                 )}
 
-                {!loading && !error && data && data.length === 0 && (
+                {!loading && !error && forecast && forecast.length === 0 && (
                     <div className="flex h-[240px] items-center justify-center rounded-md bg-secondary px-6">
                         <p className="text-center text-sm text-muted-foreground">
                             No hourly forecast available for this location.
@@ -68,7 +77,7 @@ export function HourlyWeather({ location, unit }: HourlyWeatherProps) {
                     </div>
                 )}
 
-                {!loading && !error && data && data.length > 0 && (
+                {!loading && !error && forecast && forecast.length > 0 && (
                     <Tabs
                         value={metric}
                         onValueChange={(value) =>
@@ -112,7 +121,7 @@ export function HourlyWeather({ location, unit }: HourlyWeatherProps) {
                                     </div>
 
                                     <HourlyChart
-                                        hours={data}
+                                        hours={forecast}
                                         metric={key}
                                         unit={unit}
                                     />

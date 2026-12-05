@@ -44,8 +44,20 @@ test('it handles openweather service exceptions', function () {
 
     $response = $this->getJson('/api/weather/search?query=London');
 
-    $response->assertStatus(500)
+    $response->assertStatus(503)
         ->assertJson([
             'message' => 'Unable to search locations right now',
         ]);
+});
+
+test('it handles a missing openweather api key for search', function () {
+    config(['services.openweather.key' => null]);
+
+    Http::fake();
+
+    $response = $this->getJson('/api/weather/search?query=London');
+
+    $response->assertStatus(503);
+
+    Http::assertNothingSent();
 });

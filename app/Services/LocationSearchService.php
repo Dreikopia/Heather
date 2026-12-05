@@ -4,11 +4,14 @@ namespace App\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 class LocationSearchService
 {
     public function search(string $query): array
     {
+        $query = trim(mb_strtolower($query));
+
         return Cache::remember(
             "location:search:{$query}",
             config('weather.cache.search', 86400),
@@ -23,7 +26,7 @@ class LocationSearchService
             ->get('https://api.openweathermap.org/geo/1.0/direct', [
                 'q' => $query,
                 'limit' => 5,
-                'appid' => config('services.openweather.key'),
+                'appid' => $this->apiKey(),
             ]);
 
         $response->throw();
@@ -74,7 +77,7 @@ class LocationSearchService
                 'lat' => $lat,
                 'lon' => $lon,
                 'limit' => 1,
-                'appid' => config('services.openweather.key'),
+                'appid' => $this->apiKey(),
             ]);
 
         $response->throw();
@@ -88,5 +91,16 @@ class LocationSearchService
             'lat' => (float) data_get($location, 'lat', $lat),
             'lon' => (float) data_get($location, 'lon', $lon),
         ];
+    }
+
+    private function apiKey(): string
+    {
+        $key = config('services.openweather.key');
+
+        if (! $key) {
+            throw new RuntimeException('OpenWeather API key is missing.');
+        }
+
+        return $key;
     }
 }
