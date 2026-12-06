@@ -1,7 +1,7 @@
 export function Footer() {
     return (
-        <footer className="border-t border-border bg-surface px-6 py-8 text-xs text-muted-foreground">
-            <div className="mx-auto max-w-[1440px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <footer className="bg-surface border-t border-border px-6 py-8 text-xs text-muted-foreground">
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="leading-none">
                     Weather data by{' '}
                     <a

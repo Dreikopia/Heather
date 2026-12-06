@@ -8,6 +8,15 @@ use RuntimeException;
 
 class LocationSearchService
 {
+    /**
+     * @return array<int, array{
+     *     name: string,
+     *     country: string,
+     *     state: string|null,
+     *     lat: float,
+     *     lon: float
+     * }>
+     */
     public function search(string $query): array
     {
         $query = trim(mb_strtolower($query));
@@ -19,6 +28,15 @@ class LocationSearchService
         );
     }
 
+    /**
+     * @return array<int, array{
+     *     name: string,
+     *     country: string,
+     *     state: string|null,
+     *     lat: float,
+     *     lon: float
+     * }>
+     */
     private function searchApi(string $query): array
     {
         $response = Http::acceptJson()
@@ -31,15 +49,19 @@ class LocationSearchService
 
         $response->throw();
 
-        return collect($response->json())
-            ->map(fn ($location) => [
-                'name' => $location['name'],
-                'country' => $location['country'],
-                'state' => $location['state'] ?? null,
-                'lat' => $location['lat'],
-                'lon' => $location['lon'],
-            ])
-            ->all();
+        $locations = (array) $response->json();
+
+        return array_values(array_map(function (mixed $location): array {
+            $location = (array) $location;
+
+            return [
+                'name' => (string) ($location['name'] ?? ''),
+                'country' => (string) ($location['country'] ?? ''),
+                'state' => isset($location['state']) ? (string) $location['state'] : null,
+                'lat' => (float) ($location['lat'] ?? 0),
+                'lon' => (float) ($location['lon'] ?? 0),
+            ];
+        }, $locations));
     }
 
     /**

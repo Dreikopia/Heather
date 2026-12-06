@@ -61,7 +61,7 @@ export function UnitToggle() {
                         >
                             {option.label}
 
-                            <span className="ml-auto font-mono text-xs tabular-nums text-muted-foreground">
+                            <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
                                 {option.symbol}
                             </span>
                         </DropdownMenuRadioItem>

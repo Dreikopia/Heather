@@ -44,6 +44,7 @@ class WeatherService
      *     country: string,
      *     lat: float,
      *     lon: float,
+     *     observedAt: string|null,
      *     temperature: float,
      *     feelsLike: float,
      *     condition: string,
@@ -53,7 +54,7 @@ class WeatherService
      *     windSpeed: float,
      *     windDirection: int,
      *     pressure: int,
-     *     visibility: int,
+     *     visibility: int|null,
      *     cloudCover: int
      * }
      */
@@ -200,31 +201,30 @@ class WeatherService
     {
         $timezone = $this->timezoneFromOffset((int) data_get($payload, 'city.timezone', 0));
 
-        return collect(data_get($payload, 'list', []))
-            ->take(8)
-            ->map(function (array $hour) use ($timezone): array {
-                $condition = (array) data_get($hour, 'weather.0', []);
-                $visibility = data_get($hour, 'visibility');
+        $hours = (array) data_get($payload, 'list', []);
 
-                return [
-                    'time' => Carbon::createFromTimestamp((int) data_get($hour, 'dt', 0), $timezone)->toIso8601String(),
-                    'temperature' => (float) data_get($hour, 'main.temp', 0),
-                    'feelsLike' => (float) data_get($hour, 'main.feels_like', 0),
-                    'humidity' => (int) data_get($hour, 'main.humidity', 0),
-                    'windSpeed' => (float) data_get($hour, 'wind.speed', 0),
-                    'windDirection' => (int) data_get($hour, 'wind.deg', 0),
-                    'precipitationProbability' => (float) data_get($hour, 'pop', 0),
-                    'pressure' => (int) data_get($hour, 'main.pressure', 0),
-                    'cloudCover' => (int) data_get($hour, 'clouds.all', 0),
-                    'uvIndex' => null,
-                    'visibility' => is_numeric($visibility) ? (int) $visibility : null,
-                    'condition' => (string) ($condition['main'] ?? ''),
-                    'description' => (string) ($condition['description'] ?? ''),
-                    'icon' => (string) ($condition['icon'] ?? ''),
-                ];
-            })
-            ->values()
-            ->all();
+        return array_values(array_map(function (mixed $hour) use ($timezone): array {
+            $hour = (array) $hour;
+            $condition = (array) data_get($hour, 'weather.0', []);
+            $visibility = data_get($hour, 'visibility');
+
+            return [
+                'time' => Carbon::createFromTimestamp((int) data_get($hour, 'dt', 0), $timezone)->toIso8601String(),
+                'temperature' => (float) data_get($hour, 'main.temp', 0),
+                'feelsLike' => (float) data_get($hour, 'main.feels_like', 0),
+                'humidity' => (int) data_get($hour, 'main.humidity', 0),
+                'windSpeed' => (float) data_get($hour, 'wind.speed', 0),
+                'windDirection' => (int) data_get($hour, 'wind.deg', 0),
+                'precipitationProbability' => (float) data_get($hour, 'pop', 0),
+                'pressure' => (int) data_get($hour, 'main.pressure', 0),
+                'cloudCover' => (int) data_get($hour, 'clouds.all', 0),
+                'uvIndex' => null,
+                'visibility' => is_numeric($visibility) ? (int) $visibility : null,
+                'condition' => (string) ($condition['main'] ?? ''),
+                'description' => (string) ($condition['description'] ?? ''),
+                'icon' => (string) ($condition['icon'] ?? ''),
+            ];
+        }, array_slice($hours, 0, 8)));
     }
 
     /**

@@ -7,7 +7,7 @@ export default function AppLogo() {
         <img
             src="/heather-logo.png"
             alt={`${name} logo`}
-            className="h-7 w-auto select-none object-contain"
+            className="h-7 w-auto object-contain select-none"
         />
     );
 }

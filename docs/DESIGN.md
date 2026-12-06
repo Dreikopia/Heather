@@ -3,175 +3,175 @@ version: alpha
 name: Heather Station
 description: A calm meteorological instrument panel. Neutral chrome, heather-mauve interaction, and color reserved for weather data.
 colors:
-  canvas: "#F2F4F1"
-  surface: "#FFFFFF"
-  surface-sunken: "#E9ECE7"
-  ink: "#14181A"
-  ink-muted: "#5B6467"
-  border: "#D9DDD7"
-  primary: "#6A5683"
-  on-primary: "#FFFFFF"
-  destructive: "#B3261E"
-  on-destructive: "#FFFFFF"
-  chart-thermal: "#B5541F"
-  chart-water: "#2E6E8E"
-  chart-air: "#4A6B54"
-  chart-sky: "#7A8794"
-  chart-uv: "#A8842B"
+    canvas: '#F2F4F1'
+    surface: '#FFFFFF'
+    surface-sunken: '#E9ECE7'
+    ink: '#14181A'
+    ink-muted: '#5B6467'
+    border: '#D9DDD7'
+    primary: '#6A5683'
+    on-primary: '#FFFFFF'
+    destructive: '#B3261E'
+    on-destructive: '#FFFFFF'
+    chart-thermal: '#B5541F'
+    chart-water: '#2E6E8E'
+    chart-air: '#4A6B54'
+    chart-sky: '#7A8794'
+    chart-uv: '#A8842B'
 typography:
-  display-xl:
-    fontFamily: Instrument Sans
-    fontSize: 56px
-    fontWeight: 500
-    lineHeight: 1.0
-    letterSpacing: "-0.03em"
-  headline-lg:
-    fontFamily: Instrument Sans
-    fontSize: 28px
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.02em"
-  headline-md:
-    fontFamily: Instrument Sans
-    fontSize: 20px
-    fontWeight: 600
-    lineHeight: 1.25
-    letterSpacing: "-0.01em"
-  body-md:
-    fontFamily: Instrument Sans
-    fontSize: 15px
-    fontWeight: 400
-    lineHeight: 1.6
-  body-sm:
-    fontFamily: Instrument Sans
-    fontSize: 13px
-    fontWeight: 400
-    lineHeight: 1.5
-  label-md:
-    fontFamily: Instrument Sans
-    fontSize: 12px
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: "0.01em"
-  data-xl:
-    fontFamily: ui-monospace, Cascadia Mono, SF Mono, Roboto Mono, monospace
-    fontSize: 64px
-    fontWeight: 500
-    lineHeight: 1.0
-    letterSpacing: "-0.02em"
-    fontFeature: tnum
-  data-md:
-    fontFamily: ui-monospace, Cascadia Mono, SF Mono, Roboto Mono, monospace
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1.4
-    fontFeature: tnum
-  data-sm:
-    fontFamily: ui-monospace, Cascadia Mono, SF Mono, Roboto Mono, monospace
-    fontSize: 11px
-    fontWeight: 500
-    lineHeight: 1.2
-    fontFeature: tnum
+    display-xl:
+        fontFamily: Instrument Sans
+        fontSize: 56px
+        fontWeight: 500
+        lineHeight: 1.0
+        letterSpacing: '-0.03em'
+    headline-lg:
+        fontFamily: Instrument Sans
+        fontSize: 28px
+        fontWeight: 600
+        lineHeight: 1.15
+        letterSpacing: '-0.02em'
+    headline-md:
+        fontFamily: Instrument Sans
+        fontSize: 20px
+        fontWeight: 600
+        lineHeight: 1.25
+        letterSpacing: '-0.01em'
+    body-md:
+        fontFamily: Instrument Sans
+        fontSize: 15px
+        fontWeight: 400
+        lineHeight: 1.6
+    body-sm:
+        fontFamily: Instrument Sans
+        fontSize: 13px
+        fontWeight: 400
+        lineHeight: 1.5
+    label-md:
+        fontFamily: Instrument Sans
+        fontSize: 12px
+        fontWeight: 500
+        lineHeight: 1.2
+        letterSpacing: '0.01em'
+    data-xl:
+        fontFamily: ui-monospace, Cascadia Mono, SF Mono, Roboto Mono, monospace
+        fontSize: 64px
+        fontWeight: 500
+        lineHeight: 1.0
+        letterSpacing: '-0.02em'
+        fontFeature: tnum
+    data-md:
+        fontFamily: ui-monospace, Cascadia Mono, SF Mono, Roboto Mono, monospace
+        fontSize: 14px
+        fontWeight: 500
+        lineHeight: 1.4
+        fontFeature: tnum
+    data-sm:
+        fontFamily: ui-monospace, Cascadia Mono, SF Mono, Roboto Mono, monospace
+        fontSize: 11px
+        fontWeight: 500
+        lineHeight: 1.2
+        fontFeature: tnum
 rounded:
-  sm: 4px
-  md: 8px
-  lg: 12px
-  full: 999px
+    sm: 4px
+    md: 8px
+    lg: 12px
+    full: 999px
 spacing:
-  2xs: 4px
-  xs: 8px
-  sm: 12px
-  md: 16px
-  lg: 24px
-  xl: 32px
-  2xl: 48px
-  3xl: 64px
+    2xs: 4px
+    xs: 8px
+    sm: 12px
+    md: 16px
+    lg: 24px
+    xl: 32px
+    2xl: 48px
+    3xl: 64px
 components:
-  header:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    height: 64px
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.sm}"
-    padding: 10px
-    height: 36px
-  button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: 10px
-    height: 36px
-  button-ghost:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.primary}"
-    rounded: "{rounded.sm}"
-    padding: 10px
-    height: 36px
-  button-destructive:
-    backgroundColor: "{colors.destructive}"
-    textColor: "{colors.on-destructive}"
-    rounded: "{rounded.sm}"
-    padding: 10px
-    height: 36px
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.sm}"
-    padding: 10px
-    height: 36px
-  panel:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: 16px
-  metric-tile:
-    backgroundColor: "{colors.surface-sunken}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: 12px
-  chart-panel:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: 16px
-  hour-ribbon:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: 8px
-  tab-active:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.sm}"
-    padding: 8px
-    height: 32px
-  tab-inactive:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink-muted}"
-    rounded: "{rounded.sm}"
-    padding: 8px
-    height: 32px
-  map-inset:
-    backgroundColor: "{colors.surface-sunken}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-  command-palette:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: 12px
-  badge-condition:
-    backgroundColor: "{colors.surface-sunken}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: 6px
-  auth-panel:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: 32px
+    header:
+        backgroundColor: '{colors.canvas}'
+        textColor: '{colors.ink}'
+        height: 64px
+    button-primary:
+        backgroundColor: '{colors.primary}'
+        textColor: '{colors.on-primary}'
+        rounded: '{rounded.sm}'
+        padding: 10px
+        height: 36px
+    button-secondary:
+        backgroundColor: '{colors.surface}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.sm}'
+        padding: 10px
+        height: 36px
+    button-ghost:
+        backgroundColor: '{colors.canvas}'
+        textColor: '{colors.primary}'
+        rounded: '{rounded.sm}'
+        padding: 10px
+        height: 36px
+    button-destructive:
+        backgroundColor: '{colors.destructive}'
+        textColor: '{colors.on-destructive}'
+        rounded: '{rounded.sm}'
+        padding: 10px
+        height: 36px
+    input:
+        backgroundColor: '{colors.surface}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.sm}'
+        padding: 10px
+        height: 36px
+    panel:
+        backgroundColor: '{colors.surface}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.lg}'
+        padding: 16px
+    metric-tile:
+        backgroundColor: '{colors.surface-sunken}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.md}'
+        padding: 12px
+    chart-panel:
+        backgroundColor: '{colors.surface}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.lg}'
+        padding: 16px
+    hour-ribbon:
+        backgroundColor: '{colors.canvas}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.md}'
+        padding: 8px
+    tab-active:
+        backgroundColor: '{colors.primary}'
+        textColor: '{colors.on-primary}'
+        rounded: '{rounded.sm}'
+        padding: 8px
+        height: 32px
+    tab-inactive:
+        backgroundColor: '{colors.canvas}'
+        textColor: '{colors.ink-muted}'
+        rounded: '{rounded.sm}'
+        padding: 8px
+        height: 32px
+    map-inset:
+        backgroundColor: '{colors.surface-sunken}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.lg}'
+    command-palette:
+        backgroundColor: '{colors.surface}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.lg}'
+        padding: 12px
+    badge-condition:
+        backgroundColor: '{colors.surface-sunken}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.full}'
+        padding: 6px
+    auth-panel:
+        backgroundColor: '{colors.surface}'
+        textColor: '{colors.ink}'
+        rounded: '{rounded.lg}'
+        padding: 32px
 ---
 
 ## Overview
@@ -209,13 +209,13 @@ Nothing else may be heather. If everything is mauve, nothing is interactive.
 **Chart colors are data, not decoration.** They never appear on buttons, links,
 headings, or backgrounds.
 
-| Token | Value | Measures |
-| --- | --- | --- |
+| Token         | Value   | Measures                |
+| ------------- | ------- | ----------------------- |
 | chart-thermal | #B5541F | temperature, feels-like |
-| chart-water | #2E6E8E | precipitation, humidity |
-| chart-air | #4A6B54 | wind, pressure |
-| chart-sky | #7A8794 | cloud cover, visibility |
-| chart-uv | #A8842B | UV index |
+| chart-water   | #2E6E8E | precipitation, humidity |
+| chart-air     | #4A6B54 | wind, pressure          |
+| chart-sky     | #7A8794 | cloud cover, visibility |
+| chart-uv      | #A8842B | UV index                |
 
 Nine chart tabs map onto these five tokens by family. Do not introduce a sixth
 chart color; if a new metric does not fit a family, it belongs to the nearest one.
@@ -226,22 +226,22 @@ Dark is a re-mapped palette, not an inversion. The ground is a deep cool slate,
 surfaces lift toward the viewer, and the primary lightens so it still reads as
 the interactive color. Data colors lighten to hold contrast against dark plots.
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| canvas | #F2F4F1 | #0E1214 |
-| surface | #FFFFFF | #151B1E |
+| Token          | Light   | Dark    |
+| -------------- | ------- | ------- |
+| canvas         | #F2F4F1 | #0E1214 |
+| surface        | #FFFFFF | #151B1E |
 | surface-sunken | #E9ECE7 | #1B2226 |
-| ink | #14181A | #E6EAE6 |
-| ink-muted | #5B6467 | #97A19C |
-| border | #D9DDD7 | #273034 |
-| primary | #6A5683 | #B49FCB |
-| on-primary | #FFFFFF | #1A1520 |
-| destructive | #B3261E | #C7453C |
-| chart-thermal | #B5541F | #E08A55 |
-| chart-water | #2E6E8E | #6FB2D1 |
-| chart-air | #4A6B54 | #8FB79B |
-| chart-sky | #7A8794 | #A9B6C2 |
-| chart-uv | #A8842B | #D4B45C |
+| ink            | #14181A | #E6EAE6 |
+| ink-muted      | #5B6467 | #97A19C |
+| border         | #D9DDD7 | #273034 |
+| primary        | #6A5683 | #B49FCB |
+| on-primary     | #FFFFFF | #1A1520 |
+| destructive    | #B3261E | #C7453C |
+| chart-thermal  | #B5541F | #E08A55 |
+| chart-water    | #2E6E8E | #6FB2D1 |
+| chart-air      | #4A6B54 | #8FB79B |
+| chart-sky      | #7A8794 | #A9B6C2 |
+| chart-uv       | #A8842B | #D4B45C |
 
 ## Typography
 
