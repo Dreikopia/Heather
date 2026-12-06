@@ -73,13 +73,15 @@ COPY --from=node:22-bookworm-slim /usr/local/lib/node_modules /usr/local/lib/nod
 # Install frontend dependencies
 RUN npm ci
 
-# Mapbox token is needed when Vite builds the frontend
+# Environment variables required during the Vite build
+ARG VITE_API_BASE_URL=/api
 ARG VITE_MAPBOX_TOKEN
+
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
 ENV VITE_MAPBOX_TOKEN=${VITE_MAPBOX_TOKEN}
 
 # Build React frontend
 RUN npm run build
-
 # --------------------------------------------------
 # Stage 3: Production image
 # --------------------------------------------------
