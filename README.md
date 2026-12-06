@@ -274,6 +274,16 @@ Developing Heather provided valuable engineering insights across full-stack Lara
 
 ---
 
+## AI-Assisted Development
+
+Used [OpenCode](https://opencode.ai/) as an AI-assisted coding tool throughout development, leveraging specialized skills to improve implementation quality and development efficiency.
+
+- **Frontend Design:** Used frontend design skills to guide UI implementation, visual hierarchy, layout, and consistency.
+- **Ponytail:** Applied code simplification principles to reduce unnecessary abstractions, dependencies, and complexity while maintaining functionality.
+- **Developer Oversight:** Reviewed and validated AI-generated code, maintaining control over architectural decisions and implementation.
+  
+---
+
 ## 12. Future Improvements
 
 - **UV Index Provider Integration:** Upgrading the weather provider tier to supply live UV index data for hourly forecasts (replacing the current free-tier fallback).
