@@ -15,10 +15,13 @@ A calm, meteorological instrument panel designed for speed and clarity. Heather 
 
 ## Application Preview
 
-<!-- Replace with an actual application screenshot -->
+## Application Preview
 
-![Application Preview](./docs/images/application-preview.png)
+![Application Preview](https://github.com/Dreikopia/Heather/blob/877200819f35e57615edc26e48d8633960a7ab79/Screenshot%202026-12-06%20081539.png?raw=true)
 
+![Application Preview](https://github.com/Dreikopia/Heather/blob/877200819f35e57615edc26e48d8633960a7ab79/Screenshot%202026-12-05%20211531.png?raw=true)
+
+![Application Preview](https://github.com/Dreikopia/Heather/blob/877200819f35e57615edc26e48d8633960a7ab79/Screenshot%202026-12-06%20202402.png?raw=true)
 ---
 
 ## 1. Overview
