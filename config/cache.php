@@ -39,6 +39,13 @@ return [
             'serialize' => false,
         ],
 
+        'failover' => [
+            'driver' => 'failover',
+            'stores' => [
+                'redis',
+                'database',
+            ],
+        ],
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_CACHE_CONNECTION'),
