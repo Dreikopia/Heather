@@ -7,6 +7,8 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+Live Demo: https://heather-e95s.onrender.com/
+
 A calm, meteorological instrument panel designed for speed and clarity. Heather combines a precision React/TypeScript frontend with a robust Laravel backend and Redis caching to deliver real-time weather conditions, interactive hourly charts, and location intelligence without clutter or visual noise.
 
 ---
@@ -52,6 +54,7 @@ The application solves the problem of sluggish, ad-heavy, and visually distracti
 | **Caching & Storage**  | Redis (Predis)              | High-performance server-side caching for weather provider responses.     |
 | **Database**           | PostgreSQL / Neon           | Managed relational database support.                                     |
 | **Development Tools**  | Vite+ & Laravel Wayfinder   | Asset bundling, hot module replacement, and typed route generation.      |
+| **Deployment**         | Render, Neon, Upstash       | Production deployment stack with managed PostgreSQL (Neon) and Redis (Upstash) |
 
 ---
 
@@ -64,18 +67,18 @@ Heather follows a clean, service-oriented monolithic architecture powered by Lar
 │  React 19 SPA   │ ────────────────────────> │ Laravel 13 API   │
 │  (Client side)  │                           │ (Server side)    │
 └─────────────────┘                           └────────┬─────────┘
-                                                       │
-                                                       ▼
-                                              ┌──────────────────┐
-                                              │ WeatherService & │
-                                              │ SearchService    │
-                                              └────────┬─────────┘
-                                                       │
-                              ┌────────────────────────┴────────────────────────┐
-                              ▼                                                 ▼
-                    ┌──────────────────┐                              ┌──────────────────┐
-                    │ Redis Cache (TTL)│                              │ OpenWeather API  │
-                    └──────────────────┘                              └──────────────────┘
+                                                        │
+                                                        ▼
+                                               ┌──────────────────┐
+                                               │ WeatherService & │
+                                               │ SearchService    │
+                                               └────────┬─────────┘
+                                                        │
+                               ┌────────────────────────┴────────────────────────┐
+                               ▼                                                 ▼
+                     ┌──────────────────┐                              ┌──────────────────┐
+                     │ Redis Cache (TTL)│                              │ OpenWeather API  │
+                     └──────────────────┘                              └──────────────────┘
 ```
 
 - **Client-Server Communication:** The frontend renders via Inertia.js v3 and communicates with dedicated JSON REST endpoints (`/api/weather/*`) protected by rate limiting.
@@ -222,6 +225,12 @@ VITE_MAPBOX_TOKEN=your_mapbox_public_token_here
 
 Heather is production-ready and can be deployed on modern cloud infrastructure such as **Render**, **Laravel Cloud**, or custom VPS environments backed by **Neon PostgreSQL** and **Upstash Redis**.
 
+The deployment stack consists of:
+
+- **Render:** Frontend hosting and API deployment
+- **Neon:** Managed PostgreSQL database  
+- **Upstash:** Serverless Redis caching
+
 ### Production Checklist
 
 1. **Environment Variables:** Set `APP_ENV=production`, `APP_DEBUG=false`, and configure production database (`DB_CONNECTION=pgsql`), Redis connection (`REDIS_URL`), `OPENWEATHER_API_KEY`, and `VITE_MAPBOX_TOKEN`.
@@ -260,6 +269,7 @@ Developing Heather provided valuable engineering insights across full-stack Lara
 - **Multi-Dimensional Redis Caching:** Designing cache keys that incorporate latitude, longitude, and unit preferences (`weather:current:{$lat}:{$lon}:{$units}`) prevented mismatched metric/imperial data leakage while drastically reducing external API load.
 - **Semantic Design Tokens in Tailwind v4:** Implementing `DESIGN.md` specifications directly into CSS variables and Tailwind v4 theme bindings reinforced how strict chromatic restraint (restricting saturated colors strictly to weather data) elevates UI clarity.
 - **Inertia v3 SPA Ergonomics:** Leveraging Inertia.js v3 allowed building a highly reactive, client-side dashboard experience in React 19 without the boilerplate and routing complexity of a standalone API + SPA frontend split.
+- **AI-Assisted Development:** Heather was built using AI tools such as opencode and skills like frontend design (ponytail) and Laravel boost, used strictly as productivity tools to enhance—not replace—human engineering judgment and code quality.
 
 ---
 
