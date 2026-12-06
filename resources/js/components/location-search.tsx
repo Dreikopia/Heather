@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Clock, LoaderCircle, MapPin, Search } from 'lucide-react';
+import { Clock, LoaderCircle, MapPin, Search, X } from 'lucide-react';
 
 import { searchLocations } from '@/services/weather-service';
 
@@ -157,6 +157,31 @@ export function LocationSearch() {
         }
     }
 
+    function removeRecentSearch(location: Location, event: React.MouseEvent) {
+        event.stopPropagation();
+
+        const updatedRecent = recentSearches.filter(
+            (item) => item.lat !== location.lat || item.lon !== location.lon,
+        );
+        
+        setRecentSearches(updatedRecent);
+        localStorage.setItem(
+            RECENT_SEARCHES_KEY,
+            JSON.stringify(updatedRecent),
+        );
+
+        // Update active index if needed
+        if (updatedRecent.length === 0 || activeIndex >= updatedRecent.length) {
+            setActiveIndex(Math.max(0, updatedRecent.length - 1));
+        }
+    }
+
+    function clearRecentSearches() {
+        setRecentSearches([]);
+        setActiveIndex(0);
+        localStorage.removeItem(RECENT_SEARCHES_KEY);
+    }
+
     const displayedLocations = query.trim() ? locations : recentSearches;
 
     return (
@@ -243,45 +268,80 @@ export function LocationSearch() {
 
                         {!loading &&
                             displayedLocations.map((location, index) => (
-                                <button
+                                <div
                                     key={`${location.lat}-${location.lon}`}
-                                    type="button"
-                                    aria-current={
-                                        activeIndex === index
-                                            ? 'true'
-                                            : undefined
-                                    }
-                                    onMouseEnter={() => setActiveIndex(index)}
-                                    onClick={() => selectLocation(location)}
-                                    className={`flex w-full items-center gap-3 rounded-md px-3 py-3 text-left ${
+                                    className={`group flex items-center gap-1 rounded-md pr-1 ${
                                         activeIndex === index
                                             ? 'bg-muted'
                                             : 'hover:bg-muted/50'
                                     }`}
+                                    onMouseEnter={() => setActiveIndex(index)}
                                 >
-                                    {query.trim() ? (
-                                        <MapPin className="size-4 text-muted-foreground" />
-                                    ) : (
-                                        <Clock className="size-4 text-muted-foreground" />
+                                    <button
+                                        type="button"
+                                        aria-current={
+                                            activeIndex === index
+                                                ? 'true'
+                                                : undefined
+                                        }
+                                        onClick={() =>
+                                            selectLocation(location)
+                                        }
+                                        className="flex flex-1 items-center gap-3 rounded-md px-3 py-3 text-left"
+                                    >
+                                        {query.trim() ? (
+                                            <MapPin className="size-4 text-muted-foreground" />
+                                        ) : (
+                                            <Clock className="size-4 text-muted-foreground" />
+                                        )}
+
+                                        <span className="flex flex-col">
+                                            <span className="text-sm font-medium">
+                                                {location.name}
+                                            </span>
+
+                                            <span className="text-xs text-muted-foreground">
+                                                {[
+                                                    location.state,
+                                                    location.country,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(', ')}
+                                            </span>
+                                        </span>
+                                    </button>
+
+                                    {!query.trim() && (
+                                        <button
+                                            type="button"
+                                            aria-label={`Remove ${location.name} from recent searches`}
+                                            onClick={(event) =>
+                                                removeRecentSearch(
+                                                    location,
+                                                    event,
+                                                )
+                                            }
+                                            className="shrink-0 rounded-md p-2 text-muted-foreground hover:bg-background hover:text-foreground"
+                                        >
+                                            <X className="size-4" />
+                                        </button>
                                     )}
-
-                                    <span className="flex flex-col">
-                                        <span className="text-sm font-medium">
-                                            {location.name}
-                                        </span>
-
-                                        <span className="text-xs text-muted-foreground">
-                                            {[location.state, location.country]
-                                                .filter(Boolean)
-                                                .join(', ')}
-                                        </span>
-                                    </span>
-                                </button>
+                                </div>
                             ))}
                     </div>
 
-                    <div className="border-t pt-2 text-xs text-muted-foreground">
-                        Navigate with ↑ ↓ and select with Enter
+                    <div className="border-t pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>Navigate with ↑ ↓ and select with Enter</span>
+
+                        {query.trim().length < 2 && recentSearches.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={clearRecentSearches}
+                                className="underline underline-offset-4 hover:text-foreground"
+                            >
+                                Clear all
+                            </button>
+                        )}
                     </div>
                 </DialogContent>
             </Dialog>
