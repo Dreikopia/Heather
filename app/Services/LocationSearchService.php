@@ -40,7 +40,7 @@ class LocationSearchService
     private function searchApi(string $query): array
     {
         $response = Http::acceptJson()
-            ->timeout(5)
+            ->timeout(30)
             ->get('https://api.openweathermap.org/geo/1.0/direct', [
                 'q' => $query,
                 'limit' => 5,
@@ -94,7 +94,7 @@ class LocationSearchService
     private function reverseApi(float $lat, float $lon): array
     {
         $response = Http::acceptJson()
-            ->timeout(5)
+            ->timeout(30)
             ->get('https://api.openweathermap.org/geo/1.0/reverse', [
                 'lat' => $lat,
                 'lon' => $lon,
